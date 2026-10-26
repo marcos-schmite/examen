@@ -1,16 +1,43 @@
-# React + Vite
+# Flashcards de estudio
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+App de cartas para practicar los exámenes de cartas de **POO** y **Proyecto Informático II**.
+Hecha con React + Vite, framer-motion y lucide-react.
 
-Currently, two official plugins are available:
+```bash
+npm install
+npm run dev      # abre en la red local (--host) para usarla desde el celular
+npm run build    # genera dist/
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Mazos
 
-## React Compiler
+Cada materia tiene uno o más mazos y cada mazo tiene categorías (pestañas).
+Todo se configura en `src/config/subjects.js`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Materia | Mazo | Origen de las cartas |
+| --- | --- | --- |
+| POO | 4.º Bimestre · App Instagram (100 cambios) | `src/data/poo4b.js` |
+| POO | 3.º Bimestre · Primera vuelta y teoría | `public/datos-poo.csv` |
+| PI2 | Examen de cartas | `public/datos-pi2.csv` |
 
-## Expanding the Oxlint configuration
+### Cartas en CSV
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Columnas: `id,categoria,numero,enunciado`. Los campos con comas van entre comillas.
+`categoria` tiene que coincidir con el `id` de una categoría del mazo
+(`primera_vuelta`, `recuperatorio`, `teoria`). Las categorías sin cartas no se muestran.
+
+Si el enunciado está dividido en capas con el formato `Modelo User: … API: … Middleware: … Frontend: …`,
+la carta las muestra como secciones separadas.
+
+### Cartas del 4.º bimestre
+
+Cada carta tiene `titulo`, `bd`, `api` y `front`. El frente muestra la consigna y, al tocarla,
+se da vuelta y muestra las tres capas. `categoria` es `blancas` (1–50) o `negras` (51–100) y
+`seccion` agrupa de a 25 (`usuarios`, `posts`, `interaccion`, `funciones`).
+
+## Uso
+
+- Tocá la carta (o **Espacio**) para sacar una; las cartas con detalle se dan vuelta con un toque o con **F**.
+- **◀** vuelve a la carta anterior; **✓** (o **K**) la marca como sabida. "Solo pendientes" saca únicamente las que faltan.
+- El mazo recorre todas las cartas antes de repetir. El progreso se guarda en el navegador.
+- **L** abre la lista con buscador; el cronómetro de 30 minutos simula el tiempo del examen.

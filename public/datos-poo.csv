@@ -27,7 +27,7 @@ id,categoria,numero,enunciado
 26,primera_vuelta,26,Agregar la función de remover una etiqueta específica de un post
 27,primera_vuelta,27,Agregar la función de duplicar un post propio como un nuevo borrador
 28,primera_vuelta,28,Agregar la función de archivar o desarchivar un post propio
-29,primera_vuelta,19,Agregar la función de ordenar los posts del feed por fecha (más recientes / más antiguos)
+29,primera_vuelta,29,Agregar la función de ordenar los posts del feed por fecha (más recientes / más antiguos)
 30,primera_vuelta,30,Agregar la función de deshabilitar la sección de comentarios en un post propio
 101,teoria,1,"¿Qué es una clase en Programación Orientada a Objetos?"
 102,teoria,2,"¿Qué es un objeto en POO?"
