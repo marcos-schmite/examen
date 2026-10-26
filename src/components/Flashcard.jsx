@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Database, Server, ShieldCheck, MonitorSmartphone, Layers } from 'lucide-react';
+import { Database, Server, ShieldCheck, MonitorSmartphone, Layers, Lightbulb } from 'lucide-react';
 import { FRAMES } from '../config/subjects';
 import { fitFontSize } from '../utils/cards';
 
@@ -9,6 +9,7 @@ const LAYER_ICONS = {
   api: Server,
   middleware: ShieldCheck,
   front: MonitorSmartphone,
+  answer: Lightbulb,
   other: Layers,
 };
 
@@ -35,6 +36,7 @@ export default function Flashcard({ card, category, flipped, onTap, poolCount, i
   const frame = FRAMES[category.frame];
   const Icon = category.icon;
   const showBack = Boolean(card?.hasBack);
+  const backWord = card?.backKind === 'answer' ? 'la respuesta' : 'el detalle';
 
   const handleKey = (e) => {
     if (e.key === 'Enter') {
@@ -94,7 +96,7 @@ export default function Flashcard({ card, category, flipped, onTap, poolCount, i
 
                     <div className="card__hint">
                       {isKnown && <span className="card__known">✓ Ya la sabés</span>}
-                      <span>{showBack ? 'Tocá para ver el detalle' : 'Tocá para sacar otra'}</span>
+                      <span>{showBack ? `Tocá para ver ${backWord}` : 'Tocá para sacar otra'}</span>
                     </div>
                   </motion.div>
                 ) : (
@@ -125,7 +127,9 @@ export default function Flashcard({ card, category, flipped, onTap, poolCount, i
                 <span className="card__num">#{card.numero}</span>
                 <span className="card__badge">{category.badge}</span>
               </div>
-              <h3 className="card__back-title">{card.titulo}</h3>
+              <h3 className={`card__back-title${card.titulo ? '' : ' card__back-title--question'}`}>
+                {card.backTitle}
+              </h3>
               <div className="card__back-body">
                 <LayerList layers={card.layers} />
               </div>

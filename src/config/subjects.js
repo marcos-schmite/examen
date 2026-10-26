@@ -3,6 +3,7 @@ import frameAngel from '../assets/3.png';
 import frameSkull from '../assets/2.png';
 import frameTheory from '../assets/1.png';
 import { POO_4B_CARDS } from '../data/poo4b';
+import { POO_4B_TEORIA, POO_4B_TEORIA_SECTIONS } from '../data/poo4bTeoria';
 
 // Marcos de carta (imágenes) y la zona interior donde va el texto,
 // expresada como "arriba derecha abajo izquierda" en porcentaje.
@@ -72,11 +73,11 @@ export const SUBJECTS = [
         title: '4.º Bimestre',
         subtitle: 'Examen de cartas · App Instagram',
         description:
-          '100 cambios sobre el mini Instagram: 50 cartas blancas (resolverla bien = aprobar) y 50 negras (+1 punto de bono). Cada una toca base de datos, API y front, y está pensada para 30 minutos.',
+          '100 cambios sobre el mini Instagram (50 cartas blancas = aprobar, 50 negras = +1 punto de bono) y 100 preguntas de teoría con la respuesta en el dorso. Cada cambio toca base de datos, API y front, y está pensado para 30 minutos.',
         icon: Camera,
         isNew: true,
         timerMinutes: 30,
-        source: { type: 'static', cards: POO_4B_CARDS },
+        source: { type: 'static', cards: [...POO_4B_CARDS, ...POO_4B_TEORIA] },
         categories: [
           {
             id: 'blancas',
@@ -110,6 +111,19 @@ export const SUBJECTS = [
               { id: 'interaccion', title: 'Interacción entre usuarios', hint: '51–75' },
               { id: 'funciones', title: 'Funciones nuevas', hint: '76–100' },
             ],
+          },
+          {
+            id: 'teoria',
+            title: 'Teoría',
+            subtitle: 'Conceptos',
+            icon: BookOpen,
+            frame: 'theory',
+            palette: PALETTES.blue,
+            sound: 'theory',
+            badge: 'Teoría',
+            description:
+              'Preguntas de POO en C#, Minimal API, PostgreSQL y React. Tocá la carta para ver la respuesta.',
+            sections: POO_4B_TEORIA_SECTIONS,
           },
         ],
       },

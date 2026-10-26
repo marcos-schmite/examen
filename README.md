@@ -17,6 +17,7 @@ Todo se configura en `src/config/subjects.js`.
 | Materia | Mazo | Origen de las cartas |
 | --- | --- | --- |
 | POO | 4.º Bimestre · App Instagram (100 cambios) | `src/data/poo4b.js` |
+| POO | 4.º Bimestre · Teoría (100 preguntas con respuesta) | `src/data/poo4bTeoria.js` |
 | POO | 3.º Bimestre · Primera vuelta y teoría | `public/datos-poo.csv` |
 | PI2 | Examen de cartas | `public/datos-pi2.csv` |
 
@@ -34,6 +35,13 @@ la carta las muestra como secciones separadas.
 Cada carta tiene `titulo`, `bd`, `api` y `front`. El frente muestra la consigna y, al tocarla,
 se da vuelta y muestra las tres capas. `categoria` es `blancas` (1–50) o `negras` (51–100) y
 `seccion` agrupa de a 25 (`usuarios`, `posts`, `interaccion`, `funciones`).
+
+Las preguntas de teoría tienen `enunciado` y `respuesta`; la respuesta aparece al dar vuelta la carta.
+
+## Deploy (Netlify)
+
+`public/_redirects` manda todas las rutas a `index.html` para que los links directos
+como `/poo/4b` funcionen en Netlify. Build: `npm run build`, carpeta publicada: `dist`.
 
 ## Uso
 

@@ -41,6 +41,7 @@ export function normalizeCard(raw, deckId, index) {
       : index + 1;
   const titulo = String(raw.titulo ?? '').trim() || null;
   const enunciado = String(raw.enunciado ?? '').trim() || null;
+  const respuesta = String(raw.respuesta ?? '').trim() || null;
 
   let layers = null;
   if (raw.bd || raw.api || raw.front) {
@@ -49,6 +50,8 @@ export function normalizeCard(raw, deckId, index) {
       raw.api && { kind: 'api', label: 'API', text: String(raw.api).trim() },
       raw.front && { kind: 'front', label: 'Front', text: String(raw.front).trim() },
     ].filter(Boolean);
+  } else if (respuesta) {
+    layers = [{ kind: 'answer', label: 'Respuesta', text: respuesta }];
   } else {
     layers = detectLayers(enunciado);
   }
@@ -66,7 +69,9 @@ export function normalizeCard(raw, deckId, index) {
     enunciado,
     layers,
     frontText,
-    hasBack: Boolean(titulo && layers && layers.length),
+    backTitle: titulo || enunciado || '',
+    backKind: respuesta ? 'answer' : 'detail',
+    hasBack: Boolean(layers && layers.length && (titulo || respuesta)),
     searchText: [numero, titulo, enunciado, ...(layers || []).map((l) => l.text)]
       .filter(Boolean)
       .join(' ')
