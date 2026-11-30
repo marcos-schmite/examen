@@ -1,9 +1,20 @@
-import { Sparkles, Skull, BookOpen, Braces, Globe, Camera } from 'lucide-react';
+import { Sparkles, Skull, BookOpen, Braces, Globe, Camera, KeyRound } from 'lucide-react';
 import frameAngel from '../assets/3.png';
 import frameSkull from '../assets/2.png';
 import frameTheory from '../assets/1.png';
 import { POO_4B_CARDS } from '../data/poo4b';
+import { POO_4B_NUEVAS } from '../data/poo4bNuevas';
 import { POO_4B_TEORIA, POO_4B_TEORIA_SECTIONS } from '../data/poo4bTeoria';
+import { PI2_DIC_CARDS, PI2_DIC_SECTIONS } from '../data/pi2Dic';
+import { PI2_DIC_TEORIA, PI2_DIC_TEORIA_SECTIONS } from '../data/pi2DicTeoria';
+
+// Colores de marca WEARESRV (los mismos del logo y de las guías).
+export const BRAND = {
+  azul: '#0077ff',
+  naranja: '#ff9c00',
+  verde: '#00a86b',
+  navy: '#101b3f',
+};
 
 // Marcos de carta (imágenes) y la zona interior donde va el texto,
 // expresada como "arriba derecha abajo izquierda" en porcentaje.
@@ -14,26 +25,23 @@ export const FRAMES = {
 };
 
 // bg: fondo de pantalla · accent: botones/pestañas · ink: texto sobre la carta
+const INK_NAVY = { ink: BRAND.navy, inkMuted: 'rgba(16,27,63,0.58)' };
 const PALETTES = {
-  amber: { bg: '#1f1706', accent: '#f5b324', accentText: '#1a1203', ink: '#6b4a0b', inkMuted: 'rgba(107,74,11,0.55)' },
-  crimson: { bg: '#1a0607', accent: '#ef4444', accentText: '#ffffff', ink: '#fde2e2', inkMuted: 'rgba(253,226,226,0.55)' },
-  emerald: { bg: '#052e24', accent: '#10b981', accentText: '#03160f', ink: '#064e3b', inkMuted: 'rgba(6,78,59,0.55)' },
-  rose: { bg: '#2a0a0f', accent: '#f43f5e', accentText: '#ffffff', ink: '#ffe4e6', inkMuted: 'rgba(255,228,230,0.55)' },
-  blue: { bg: '#0b1630', accent: '#3b82f6', accentText: '#ffffff', ink: '#1e3a8a', inkMuted: 'rgba(30,58,138,0.55)' },
-  indigo: { bg: '#171a3d', accent: '#6366f1', accentText: '#ffffff', ink: '#312e81', inkMuted: 'rgba(49,46,129,0.55)' },
-  fuchsia: { bg: '#2a0d2e', accent: '#d946ef', accentText: '#ffffff', ink: '#fae8ff', inkMuted: 'rgba(250,232,255,0.55)' },
-  teal: { bg: '#0a2a28', accent: '#14b8a6', accentText: '#041716', ink: '#134e4a', inkMuted: 'rgba(19,78,74,0.55)' },
+  naranja: { bg: '#0c0a0d', accent: BRAND.naranja, accentText: '#1a1000', ...INK_NAVY },
+  rojo: { bg: '#0d0609', accent: '#ff3b3b', accentText: '#ffffff', ink: '#ffe3e3', inkMuted: 'rgba(255,227,227,0.58)' },
+  azul: { bg: '#060b1a', accent: BRAND.azul, accentText: '#ffffff', ...INK_NAVY },
+  verde: { bg: '#05100d', accent: BRAND.verde, accentText: '#03130c', ...INK_NAVY },
 };
 
 // Categorías de los mazos "clásicos" (CSV con columnas id,categoria,numero,enunciado).
-const legacyCategories = (easy, hard, theory) => [
+const legacyCategories = () => [
   {
     id: 'primera_vuelta',
     title: 'Primera vuelta',
     subtitle: 'Fácil',
     icon: Sparkles,
     frame: 'angel',
-    palette: PALETTES[easy],
+    palette: PALETTES.verde,
     sound: 'easy',
     confetti: true,
     badge: 'Primera vuelta',
@@ -44,7 +52,7 @@ const legacyCategories = (easy, hard, theory) => [
     subtitle: 'Difícil',
     icon: Skull,
     frame: 'skull',
-    palette: PALETTES[hard],
+    palette: PALETTES.rojo,
     sound: 'hard',
     badge: 'Recuperatorio',
   },
@@ -54,7 +62,7 @@ const legacyCategories = (easy, hard, theory) => [
     subtitle: 'Conceptos',
     icon: BookOpen,
     frame: 'theory',
-    palette: PALETTES[theory],
+    palette: PALETTES.azul,
     sound: 'theory',
     badge: 'Teoría',
   },
@@ -66,18 +74,18 @@ export const SUBJECTS = [
     title: 'Programación Orientada a Objetos',
     short: 'POO',
     icon: Braces,
-    accent: '#f5b324',
+    accent: BRAND.naranja,
     decks: [
       {
         id: '4b',
         title: '4.º Bimestre',
         subtitle: 'Examen de cartas · App Instagram',
         description:
-          '100 cambios sobre el mini Instagram (50 cartas blancas = aprobar, 50 negras = +1 punto de bono) y 100 preguntas de teoría con la respuesta en el dorso. Cada cambio toca base de datos, API y front, y está pensado para 30 minutos.',
+          '120 cambios sobre el mini Instagram (60 cartas blancas = aprobar, 60 negras = +1 punto de bono) y 100 preguntas de teoría con la respuesta en el dorso. Cada cambio toca base de datos, API y front, y está pensado para 30 minutos.',
         icon: Camera,
-        isNew: true,
+        tag: '+20 nuevas',
         timerMinutes: 30,
-        source: { type: 'static', cards: [...POO_4B_CARDS, ...POO_4B_TEORIA] },
+        source: { type: 'static', cards: [...POO_4B_CARDS, ...POO_4B_NUEVAS, ...POO_4B_TEORIA] },
         categories: [
           {
             id: 'blancas',
@@ -85,7 +93,7 @@ export const SUBJECTS = [
             subtitle: 'Aprobar',
             icon: Sparkles,
             frame: 'angel',
-            palette: PALETTES.amber,
+            palette: PALETTES.naranja,
             sound: 'easy',
             confetti: true,
             badge: 'Blanca · Aprobar',
@@ -94,6 +102,7 @@ export const SUBJECTS = [
             sections: [
               { id: 'usuarios', title: 'Usuarios y perfil', hint: '1–25' },
               { id: 'posts', title: 'Posts y feed', hint: '26–50' },
+              { id: 'nuevas', title: 'Nuevas', hint: '101–110' },
             ],
           },
           {
@@ -102,7 +111,7 @@ export const SUBJECTS = [
             subtitle: '+1 bono',
             icon: Skull,
             frame: 'skull',
-            palette: PALETTES.crimson,
+            palette: PALETTES.rojo,
             sound: 'hard',
             badge: 'Negra · +1 bono',
             description:
@@ -110,6 +119,7 @@ export const SUBJECTS = [
             sections: [
               { id: 'interaccion', title: 'Interacción entre usuarios', hint: '51–75' },
               { id: 'funciones', title: 'Funciones nuevas', hint: '76–100' },
+              { id: 'nuevas', title: 'Nuevas', hint: '111–120' },
             ],
           },
           {
@@ -118,7 +128,7 @@ export const SUBJECTS = [
             subtitle: 'Conceptos',
             icon: BookOpen,
             frame: 'theory',
-            palette: PALETTES.blue,
+            palette: PALETTES.azul,
             sound: 'theory',
             badge: 'Teoría',
             description:
@@ -136,7 +146,7 @@ export const SUBJECTS = [
         icon: BookOpen,
         timerMinutes: 30,
         source: { type: 'csv', path: '/datos-poo.csv' },
-        categories: legacyCategories('emerald', 'rose', 'blue'),
+        categories: legacyCategories(),
       },
     ],
   },
@@ -145,18 +155,82 @@ export const SUBJECTS = [
     title: 'Proyecto Informático II',
     short: 'PI2',
     icon: Globe,
-    accent: '#6366f1',
+    accent: BRAND.azul,
     decks: [
       {
+        id: 'diciembre',
+        title: 'Diciembre',
+        subtitle: 'Mesa de examen · Login y Register',
+        description:
+          'Para quienes se llevaron la materia: 100 cartas amarillas (fáciles), 100 negras (difíciles) y 300 preguntas de teoría con la respuesta en el dorso. Todo sobre el proyecto base de Login y Register y los 13 temas de la guía de la cursada.',
+        icon: KeyRound,
+        tag: 'Nuevo',
+        timerMinutes: 30,
+        // Cartel destacado en el inicio.
+        highlight: {
+          eyebrow: 'Mesa de diciembre',
+          title: 'Proyecto Informático II',
+          text: 'Si te llevaste la materia, practicá con las cartas del período de diciembre: todas parten del proyecto de Login y Register que hicimos en clase.',
+          stats: [
+            { value: '100', label: 'Amarillas · fáciles' },
+            { value: '100', label: 'Negras · difíciles' },
+            { value: '300', label: 'Teoría con respuesta' },
+          ],
+        },
+        source: { type: 'static', cards: [...PI2_DIC_CARDS, ...PI2_DIC_TEORIA] },
+        categories: [
+          {
+            id: 'amarillas',
+            title: 'Amarillas',
+            subtitle: 'Fáciles',
+            icon: Sparkles,
+            frame: 'angel',
+            palette: PALETTES.naranja,
+            sound: 'easy',
+            confetti: true,
+            badge: 'Amarilla · Fácil',
+            description:
+              'Un campo nuevo en el modelo User o un endpoint simple, y mostrarlo en el front. Se resuelven con lo que ya tiene el proyecto base.',
+            sections: PI2_DIC_SECTIONS.amarillas,
+          },
+          {
+            id: 'negras',
+            title: 'Negras',
+            subtitle: 'Difíciles',
+            icon: Skull,
+            frame: 'skull',
+            palette: PALETTES.rojo,
+            sound: 'hard',
+            badge: 'Negra · Difícil',
+            description:
+              'Modelos nuevos con relaciones, middlewares con reglas propias y pantallas nuevas en React.',
+            sections: PI2_DIC_SECTIONS.negras,
+          },
+          {
+            id: 'teoria',
+            title: 'Teoría',
+            subtitle: 'Conceptos',
+            icon: BookOpen,
+            frame: 'theory',
+            palette: PALETTES.azul,
+            sound: 'theory',
+            badge: 'Teoría',
+            description:
+              'Preguntas de los 13 temas de la guía: de Express a Axios. Tocá la carta para ver la respuesta.',
+            sections: PI2_DIC_TEORIA_SECTIONS,
+          },
+        ],
+      },
+      {
         id: 'examen',
-        title: 'Examen de cartas',
+        title: '3.º Bimestre',
         subtitle: 'Primera vuelta y teoría',
         description:
-          'Consignas full stack (modelo, API, middleware y front) y preguntas de teoría de Node, React y JWT.',
+          'Las cartas del examen del 3.º bimestre: consignas full stack (modelo, API, middleware y front) y preguntas de teoría de Node, React y JWT.',
         icon: Globe,
         timerMinutes: 30,
         source: { type: 'csv', path: '/datos-pi2.csv' },
-        categories: legacyCategories('indigo', 'fuchsia', 'teal'),
+        categories: legacyCategories(),
       },
     ],
   },

@@ -1,7 +1,7 @@
-# Flashcards de estudio
+# WEARESRV · Cartas de examen
 
-App de cartas para practicar los exámenes de cartas de **POO** y **Proyecto Informático II**.
-Hecha con React + Vite, framer-motion y lucide-react.
+App de cartas para practicar los exámenes de cartas de **POO** y **Proyecto Informático II**,
+con el branding de WEARESRV. Hecha con React + Vite, framer-motion y lucide-react.
 
 ```bash
 npm install
@@ -14,12 +14,17 @@ npm run build    # genera dist/
 Cada materia tiene uno o más mazos y cada mazo tiene categorías (pestañas).
 Todo se configura en `src/config/subjects.js`.
 
-| Materia | Mazo | Origen de las cartas |
-| --- | --- | --- |
-| POO | 4.º Bimestre · App Instagram (100 cambios) | `src/data/poo4b.js` |
-| POO | 4.º Bimestre · Teoría (100 preguntas con respuesta) | `src/data/poo4bTeoria.js` |
-| POO | 3.º Bimestre · Primera vuelta y teoría | `public/datos-poo.csv` |
-| PI2 | Examen de cartas | `public/datos-pi2.csv` |
+| Materia | Mazo | Cartas | Origen |
+| --- | --- | --- | --- |
+| POO | 4.º Bimestre · App Instagram | 60 blancas + 60 negras | `src/data/poo4b.js` (100 originales) y `src/data/poo4bNuevas.js` (20 nuevas) |
+| POO | 4.º Bimestre · Teoría | 100 preguntas con respuesta | `src/data/poo4bTeoria.js` |
+| POO | 3.º Bimestre · Primera vuelta y teoría | 130 | `public/datos-poo.csv` |
+| PI2 | Diciembre · Login y Register | 100 amarillas + 100 negras | `src/data/pi2Dic.js` |
+| PI2 | Diciembre · Teoría | 300 preguntas con respuesta | `src/data/pi2DicTeoria.js` |
+| PI2 | 3.º Bimestre · Primera vuelta y teoría | 130 | `public/datos-pi2.csv` |
+
+Un mazo puede traer `tag` (la etiqueta naranja de la tarjeta, por ejemplo "Nuevo") y
+`highlight` (el cartel destacado del inicio, como el de la mesa de diciembre).
 
 ### Cartas en CSV
 
@@ -30,18 +35,33 @@ Columnas: `id,categoria,numero,enunciado`. Los campos con comas van entre comill
 Si el enunciado está dividido en capas con el formato `Modelo User: … API: … Middleware: … Frontend: …`,
 la carta las muestra como secciones separadas.
 
-### Cartas del 4.º bimestre
+### Cartas de POO (App Instagram)
 
 Cada carta tiene `titulo`, `bd`, `api` y `front`. El frente muestra la consigna y, al tocarla,
-se da vuelta y muestra las tres capas. `categoria` es `blancas` (1–50) o `negras` (51–100) y
-`seccion` agrupa de a 25 (`usuarios`, `posts`, `interaccion`, `funciones`).
+se da vuelta y muestra las tres capas. `categoria` es `blancas` o `negras` y `seccion` agrupa
+de a 25 (`usuarios`, `posts`, `interaccion`, `funciones`); las agregadas después van en `nuevas`
+(101–110 blancas, 111–120 negras).
 
-Las preguntas de teoría tienen `enunciado` y `respuesta`; la respuesta aparece al dar vuelta la carta.
+### Cartas de PI2 · Diciembre (Login y Register)
+
+En `src/data/pi2Dic.js` cada carta es una fila `[seccion, titulo, modelo, api, middleware, front]`.
+Una capa vacía (`''`) no se muestra. Amarillas (1–100) = fáciles; negras (101–200) = difíciles.
+Para sumar cartas alcanza con agregar filas: el número se calcula solo por la posición.
+
+Las preguntas de teoría (de cualquier materia) tienen `enunciado` y `respuesta`; la respuesta
+aparece al dar vuelta la carta. Las de PI2 siguen los 13 temas de la guía de la cursada.
+
+## Marca
+
+Los colores (azul `#0077FF`, naranja `#FF9C00`, verde `#00A86B`, navy `#101B3F`) están como
+variables `--srv-*` al principio de `src/index.css` y en `BRAND` dentro de `src/config/subjects.js`.
+Tipografías: Poppins (títulos), Inter (texto) y JetBrains Mono (números), cargadas desde Google Fonts
+en `index.html`. El isotipo está en `src/assets/srv-logo.png` y el componente `Brand` arma el wordmark.
 
 ## Deploy (Netlify)
 
 `public/_redirects` manda todas las rutas a `index.html` para que los links directos
-como `/poo/4b` funcionen en Netlify. Build: `npm run build`, carpeta publicada: `dist`.
+como `/pi2/diciembre` funcionen en Netlify. Build: `npm run build`, carpeta publicada: `dist`.
 
 ## Uso
 

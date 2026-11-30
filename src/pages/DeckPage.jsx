@@ -3,7 +3,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Volume2, VolumeX, Shuffle, ChevronLeft, Check, List, ListFilter } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { findDeck } from '../config/subjects';
+import { BRAND, findDeck } from '../config/subjects';
 import { useDeckCards } from '../hooks/useDeckCards';
 import { useDrawEngine } from '../hooks/useDrawEngine';
 import { useProgress } from '../hooks/useProgress';
@@ -15,6 +15,7 @@ import CategoryTabs from '../components/CategoryTabs';
 import CardListSheet from '../components/CardListSheet';
 import ExamTimer from '../components/ExamTimer';
 import Toast from '../components/Toast';
+import Brand from '../components/Brand';
 
 export default function DeckPage() {
   const { subjectId, deckId } = useParams();
@@ -79,9 +80,9 @@ function DeckPractice({ subject, deck }) {
   const pal = category.palette;
 
   useEffect(() => {
-    document.title = `${deck.title} · ${subject.short} · Flashcards`;
+    document.title = `${deck.title} · ${subject.short} · WEARESRV`;
     return () => {
-      document.title = 'Flashcards de estudio';
+      document.title = 'WEARESRV · Cartas de examen';
     };
   }, [deck.title, subject.short]);
 
@@ -91,7 +92,7 @@ function DeckPractice({ subject, deck }) {
       spread: 55,
       startVelocity: 28,
       origin: { y: 0.72 },
-      colors: [pal.accent, '#ffffff', '#fde68a'],
+      colors: [pal.accent, '#ffffff', BRAND.azul, BRAND.naranja],
       disableForReducedMotion: true,
       ...opts,
     });
@@ -360,6 +361,9 @@ function DeckPractice({ subject, deck }) {
           >
             <ListFilter size={12} /> Solo pendientes{onlyPending ? ` (${pendingCount})` : ''}
           </button>
+        </div>
+        <div className="progress__brand">
+          <Brand size="sm" />
         </div>
       </footer>
 

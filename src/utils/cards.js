@@ -44,10 +44,13 @@ export function normalizeCard(raw, deckId, index) {
   const respuesta = String(raw.respuesta ?? '').trim() || null;
 
   let layers = null;
-  if (raw.bd || raw.api || raw.front) {
+  if (raw.bd || raw.modelo || raw.api || raw.mw || raw.front) {
+    // bd = SQL a mano (POO) · modelo = Sequelize (PI2) · mw = middleware (opcional)
     layers = [
       raw.bd && { kind: 'db', label: 'Base de datos', text: String(raw.bd).trim() },
+      raw.modelo && { kind: 'db', label: 'Modelo', text: String(raw.modelo).trim() },
       raw.api && { kind: 'api', label: 'API', text: String(raw.api).trim() },
+      raw.mw && { kind: 'middleware', label: 'Middleware', text: String(raw.mw).trim() },
       raw.front && { kind: 'front', label: 'Front', text: String(raw.front).trim() },
     ].filter(Boolean);
   } else if (respuesta) {
