@@ -1,6 +1,16 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Database, Server, ShieldCheck, MonitorSmartphone, Layers, Lightbulb } from 'lucide-react';
+import {
+  Database,
+  Server,
+  ShieldCheck,
+  MonitorSmartphone,
+  Layers,
+  Lightbulb,
+  Box,
+  Code,
+  Terminal,
+} from 'lucide-react';
 import { FRAMES } from '../config/subjects';
 import { fitFontSize } from '../utils/cards';
 
@@ -10,6 +20,9 @@ const LAYER_ICONS = {
   middleware: ShieldCheck,
   front: MonitorSmartphone,
   answer: Lightbulb,
+  clase: Box,
+  metodos: Code,
+  program: Terminal,
   other: Layers,
 };
 

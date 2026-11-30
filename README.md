@@ -19,6 +19,8 @@ Todo se configura en `src/config/subjects.js`.
 | POO | 4.º Bimestre · App Instagram | 60 blancas + 60 negras | `src/data/poo4b.js` (100 originales) y `src/data/poo4bNuevas.js` (20 nuevas) |
 | POO | 4.º Bimestre · Teoría | 100 preguntas con respuesta | `src/data/poo4bTeoria.js` |
 | POO | 3.º Bimestre · Primera vuelta y teoría | 130 | `public/datos-poo.csv` |
+| POO | 2.º Bimestre · Herencia, interfaces y excepciones | 50 blancas + 50 negras + 100 teoría | `src/data/poo2b.js` |
+| POO | 1.º Bimestre · Clases y objetos | 50 blancas + 50 negras + 100 teoría | `src/data/poo1b.js` |
 | PI2 | Diciembre · Login y Register | 100 amarillas + 100 negras | `src/data/pi2Dic.js` |
 | PI2 | Diciembre · Teoría | 300 preguntas con respuesta | `src/data/pi2DicTeoria.js` |
 | PI2 | 3.º Bimestre · Primera vuelta y teoría | 130 | `public/datos-pi2.csv` |
@@ -41,6 +43,13 @@ Cada carta tiene `titulo`, `bd`, `api` y `front`. El frente muestra la consigna 
 se da vuelta y muestra las tres capas. `categoria` es `blancas` o `negras` y `seccion` agrupa
 de a 25 (`usuarios`, `posts`, `interaccion`, `funciones`); las agregadas después van en `nuevas`
 (101–110 blancas, 111–120 negras).
+
+### Cartas de POO · 1.º y 2.º bimestre (C# por consola)
+
+En `src/data/poo1b.js` y `src/data/poo2b.js` cada carta es una fila
+`[seccion, titulo, clases, métodos, Program.cs]`. Son ejercicios de consola sin API, así que
+el dorso muestra esas tres capas en vez de base de datos, API y front.
+Blancas (1–50) = fáciles; negras (51–100) = difíciles. La teoría va en el mismo archivo.
 
 ### Cartas de PI2 · Diciembre (Login y Register)
 

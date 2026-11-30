@@ -1,10 +1,12 @@
-import { Sparkles, Skull, BookOpen, Braces, Globe, Camera, KeyRound } from 'lucide-react';
+import { Sparkles, Skull, BookOpen, Braces, Globe, Camera, KeyRound, Boxes, Network } from 'lucide-react';
 import frameAngel from '../assets/3.png';
 import frameSkull from '../assets/2.png';
 import frameTheory from '../assets/1.png';
 import { POO_4B_CARDS } from '../data/poo4b';
 import { POO_4B_NUEVAS } from '../data/poo4bNuevas';
 import { POO_4B_TEORIA, POO_4B_TEORIA_SECTIONS } from '../data/poo4bTeoria';
+import { POO_1B_CARDS, POO_1B_SECTIONS, POO_1B_TEORIA, POO_1B_TEORIA_SECTIONS } from '../data/poo1b';
+import { POO_2B_CARDS, POO_2B_SECTIONS, POO_2B_TEORIA, POO_2B_TEORIA_SECTIONS } from '../data/poo2b';
 import { PI2_DIC_CARDS, PI2_DIC_SECTIONS } from '../data/pi2Dic';
 import { PI2_DIC_TEORIA, PI2_DIC_TEORIA_SECTIONS } from '../data/pi2DicTeoria';
 
@@ -32,6 +34,47 @@ const PALETTES = {
   azul: { bg: '#060b1a', accent: BRAND.azul, accentText: '#ffffff', ...INK_NAVY },
   verde: { bg: '#05100d', accent: BRAND.verde, accentText: '#03130c', ...INK_NAVY },
 };
+
+// Categorías de los mazos de C# por consola (POO 1.º y 2.º bimestre).
+const consoleCategories = ({ blancas, negras, teoria, sections, theorySections }) => [
+  {
+    id: 'blancas',
+    title: 'Blancas',
+    subtitle: 'Fáciles',
+    icon: Sparkles,
+    frame: 'angel',
+    palette: PALETTES.naranja,
+    sound: 'easy',
+    confetti: true,
+    badge: 'Blanca · Fácil',
+    description: blancas,
+    sections: sections.blancas,
+  },
+  {
+    id: 'negras',
+    title: 'Negras',
+    subtitle: 'Difíciles',
+    icon: Skull,
+    frame: 'skull',
+    palette: PALETTES.rojo,
+    sound: 'hard',
+    badge: 'Negra · Difícil',
+    description: negras,
+    sections: sections.negras,
+  },
+  {
+    id: 'teoria',
+    title: 'Teoría',
+    subtitle: 'Conceptos',
+    icon: BookOpen,
+    frame: 'theory',
+    palette: PALETTES.azul,
+    sound: 'theory',
+    badge: 'Teoría',
+    description: teoria,
+    sections: theorySections,
+  },
+];
 
 // Categorías de los mazos "clásicos" (CSV con columnas id,categoria,numero,enunciado).
 const legacyCategories = () => [
@@ -147,6 +190,48 @@ export const SUBJECTS = [
         timerMinutes: 30,
         source: { type: 'csv', path: '/datos-poo.csv' },
         categories: legacyCategories(),
+      },
+      {
+        id: '2b',
+        title: '2.º Bimestre',
+        subtitle: 'Herencia, interfaces y excepciones',
+        description:
+          '50 cartas blancas (fáciles), 50 negras (difíciles) y 100 preguntas de teoría. C# por consola, sin API: herencia con base y override, clases abstractas, polimorfismo con listas, interfaces y excepciones propias.',
+        icon: Network,
+        tag: 'Nuevo',
+        timerMinutes: 30,
+        source: { type: 'static', cards: [...POO_2B_CARDS, ...POO_2B_TEORIA] },
+        categories: consoleCategories({
+          blancas:
+            'Una clase padre con dos hijas (base y override) o una interfaz implementada en dos clases. Todo se prueba en Program.cs.',
+          negras:
+            'Clases abstractas con listas polimórficas y algoritmos (buscar, filtrar, ordenar), y excepciones propias con try/catch/finally y when.',
+          teoria:
+            'Herencia, polimorfismo, abstracción, interfaces, excepciones y algoritmos con listas. Tocá la carta para ver la respuesta.',
+          sections: POO_2B_SECTIONS,
+          theorySections: POO_2B_TEORIA_SECTIONS,
+        }),
+      },
+      {
+        id: '1b',
+        title: '1.º Bimestre',
+        subtitle: 'Clases y objetos',
+        description:
+          '50 cartas blancas (fáciles), 50 negras (difíciles) y 100 preguntas de teoría. C# por consola, sin API: atributos privados, propiedades que validan, constructores encadenados con this y objetos que colaboran.',
+        icon: Boxes,
+        tag: 'Nuevo',
+        timerMinutes: 30,
+        source: { type: 'static', cards: [...POO_1B_CARDS, ...POO_1B_TEORIA] },
+        categories: consoleCategories({
+          blancas:
+            'Una clase con atributos privados, propiedades que validan y dos o tres métodos. Si un valor no sirve, no se asigna y se avisa por consola. Todo se prueba en Program.cs.',
+          negras:
+            'Constructores sobrecargados y encadenados con this, miembros static y varias clases que trabajan juntas. Muchas piden un menú con switch.',
+          teoria:
+            'Repaso de C#, clases y objetos, encapsulamiento, constructores, static y referencias. Tocá la carta para ver la respuesta.',
+          sections: POO_1B_SECTIONS,
+          theorySections: POO_1B_TEORIA_SECTIONS,
+        }),
       },
     ],
   },

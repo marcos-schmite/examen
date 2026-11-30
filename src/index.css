@@ -1177,6 +1177,19 @@ kbd {
   --layer-color: #6b7280;
 }
 
+/* Ejercicios de consola (POO 1.º y 2.º bimestre) */
+.layer--clase {
+  --layer-color: #0066dd;
+}
+
+.layer--metodos {
+  --layer-color: #008a58;
+}
+
+.layer--program {
+  --layer-color: #c26a00;
+}
+
 .layer--answer {
   --layer-color: #0066dd;
 }
@@ -1205,6 +1218,18 @@ kbd {
 
 .card--dark .layer--front {
   --layer-color: #c4a1ff;
+}
+
+.card--dark .layer--clase {
+  --layer-color: #5aa5ff;
+}
+
+.card--dark .layer--metodos {
+  --layer-color: #34d399;
+}
+
+.card--dark .layer--program {
+  --layer-color: #ffb340;
 }
 
 .layer__label {

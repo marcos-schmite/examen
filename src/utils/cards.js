@@ -44,7 +44,14 @@ export function normalizeCard(raw, deckId, index) {
   const respuesta = String(raw.respuesta ?? '').trim() || null;
 
   let layers = null;
-  if (raw.bd || raw.modelo || raw.api || raw.mw || raw.front) {
+  if (raw.clase || raw.metodos || raw.program) {
+    // Ejercicios de consola (POO 1.º y 2.º bimestre): clases, métodos y Program.cs
+    layers = [
+      raw.clase && { kind: 'clase', label: 'Clases', text: String(raw.clase).trim() },
+      raw.metodos && { kind: 'metodos', label: 'Métodos', text: String(raw.metodos).trim() },
+      raw.program && { kind: 'program', label: 'Program.cs', text: String(raw.program).trim() },
+    ].filter(Boolean);
+  } else if (raw.bd || raw.modelo || raw.api || raw.mw || raw.front) {
     // bd = SQL a mano (POO) · modelo = Sequelize (PI2) · mw = middleware (opcional)
     layers = [
       raw.bd && { kind: 'db', label: 'Base de datos', text: String(raw.bd).trim() },
