@@ -1,41 +1,51 @@
-// 100 preguntas de teoría de Proyecto Informático II (mesa de diciembre), más
-// complejas que las primeras 300: casos y "¿qué pasa si…?" sobre middlewares,
-// JWT, Bcrypt, CORS, roles, errores y seguridad en el front. Todo dentro de los
-// temas de la guía de la cursada. Agregadas el 18/12/2026.
+// 200 preguntas de teoría de Proyecto Informático II (mesa de diciembre), más
+// complejas que las primeras 300: casos y "¿qué pasa si…?". Están ordenadas en los
+// 16 temas de la materia que pasó el profe (S, abajo) para poder filtrar por tema.
+// 1–100: middlewares y seguridad (18/12/2026). 101–200: el resto de los temas.
 //
 // Las 300 anteriores siguen en pi2DicTeoria.js, ocultas a pedido del profe:
 // para volver a mostrarlas, sumarlas de nuevo en src/config/subjects.js.
 
+// Temas de la materia, en el orden que los pasó el profe. Sirven para filtrar
+// la teoría y tomar solo los temas que cada alumno tiene pendientes.
 const S = {
+  react: 'React',
+  router: 'React Router DOM',
+  usestate: 'useState',
+  useeffect: 'useEffect',
+  link: 'Link',
+  controladores: 'Controladores',
+  rutas: 'Rutas',
   middlewares: 'Middlewares',
-  jwt: 'JWT y sesión',
   bcrypt: 'Bcrypt',
+  jwt: 'JWT',
+  sequelize: 'Sequelize',
   cors: 'CORS',
-  permisos: 'Roles y permisos',
-  errores: 'Códigos y errores',
-  front: 'Seguridad en el front',
+  sql: 'Postgres o MySQL',
+  axios: 'Axios',
+  express: 'Express',
+  headers: 'Headers',
 };
 
 const Q = [
-  // ---------- Middlewares (25) ----------
   ['middlewares', 'Un middleware hace res.status(401).json(...) sin return y después llama a next(). ¿Qué pasa?', 'El pedido sigue hasta el controlador, que intenta responder otra vez: aparece el error "Cannot set headers after they are sent", porque la respuesta ya se había enviado.'],
-  ['middlewares', 'Si server.use(express.json()) está escrito después de las rutas, ¿qué le llega al controlador del register?', 'req.body llega undefined: los middlewares corren en el orden en que se declaran y el parser nunca se ejecutó antes de la ruta.'],
+  ['express', 'Si server.use(express.json()) está escrito después de las rutas, ¿qué le llega al controlador del register?', 'req.body llega undefined: los middlewares corren en el orden en que se declaran y el parser nunca se ejecutó antes de la ruta.'],
   ['middlewares', '¿Qué pasa si en una ruta se pone checkRole antes que verifyToken?', 'checkRole lee req.user, que todavía no existe: rompe al leer el rol de undefined o deja afuera a todos. Primero se autentica y después se autoriza.'],
   ['middlewares', '¿Cómo se arma un middleware que reciba parámetros, como checkRole("admin")?', 'Con una función que devuelve el middleware: const checkRole = (rol) => (req, res, next) => { ... }. Así el mismo código sirve para cualquier rol.'],
   ['middlewares', '¿Cómo haría checkRole para aceptar varios roles?', 'Recibe una lista, checkRole(["admin", "editor"]), y adentro usa roles.includes(req.user.rol) para decidir entre responder 403 o llamar a next().'],
-  ['middlewares', 'Con server.use("/admin", verifyToken, adminRoutes), ¿qué rutas quedan protegidas?', 'Todas las que cuelgan de /admin, como /admin/users y /admin/stats. Las que están fuera de ese prefijo, como /login o /register, siguen libres.'],
+  ['rutas', 'Con server.use("/admin", verifyToken, adminRoutes), ¿qué rutas quedan protegidas?', 'Todas las que cuelgan de /admin, como /admin/users y /admin/stats. Las que están fuera de ese prefijo, como /login o /register, siguen libres.'],
   ['middlewares', '¿Qué problema aparece si verifyToken se aplica global, con server.use(verifyToken), antes de todas las rutas?', 'También protege /login y /register: nadie puede conseguir un token porque para pedirlo ya le exigen uno. Hay que aplicarlo por grupo o por ruta.'],
   ['middlewares', '¿Qué tiene que tener un middleware que consulta la base, por ejemplo para ver si el usuario sigue activo?', 'Ser async, usar await con User.findByPk(req.user.id), estar envuelto en try/catch para responder 500 si falla y llamar a next() solo si todo está bien.'],
   ['middlewares', 'Un middleware busca al usuario y lo guarda en req.usuario. ¿Qué gana el controlador?', 'No repite la consulta: usa req.usuario directamente. Y si el usuario no existe, el middleware ya cortó antes con 404.'],
-  ['middlewares', 'En un middleware de seguridad, ¿qué trae cada uno: req.params, req.query, req.body y req.headers?', 'params viene en la ruta (/users/:id), query después del ?, body en el cuerpo (necesita express.json) y headers en las cabeceras, donde viaja Authorization con el token.'],
-  ['middlewares', '¿Por qué el token se manda en un header y no en req.body?', 'Porque los GET no llevan body, y Authorization es el lugar estándar para las credenciales: así el mismo verifyToken sirve para cualquier método.'],
+  ['headers', 'En un middleware de seguridad, ¿qué trae cada uno: req.params, req.query, req.body y req.headers?', 'params viene en la ruta (/users/:id), query después del ?, body en el cuerpo (necesita express.json) y headers en las cabeceras, donde viaja Authorization con el token.'],
+  ['headers', '¿Por qué el token se manda en un header y no en req.body?', 'Porque los GET no llevan body, y Authorization es el lugar estándar para las credenciales: así el mismo verifyToken sirve para cualquier método.'],
   ['middlewares', '¿Cómo se hace un middleware de "solo el dueño" para PATCH /users/:id?', 'Después de verifyToken, compara Number(req.params.id) con req.user.id: si no coinciden responde 403 y, si coinciden, llama a next().'],
-  ['middlewares', '¿Por qué hay que convertir req.params.id con Number() antes de compararlo con req.user.id?', 'Porque req.params siempre trae texto: "5" === 5 da false y el dueño quedaría bloqueado. Hay que comparar valores del mismo tipo.'],
-  ['middlewares', '¿Qué tiene de distinto un middleware de manejo de errores?', 'Recibe cuatro parámetros (err, req, res, next) y va al final, después de las rutas. Express lo llama cuando alguien hace next(err) o se lanza un error.'],
+  ['rutas', '¿Por qué hay que convertir req.params.id con Number() antes de compararlo con req.user.id?', 'Porque req.params siempre trae texto: "5" === 5 da false y el dueño quedaría bloqueado. Hay que comparar valores del mismo tipo.'],
+  ['express', '¿Qué tiene de distinto un middleware de manejo de errores?', 'Recibe cuatro parámetros (err, req, res, next) y va al final, después de las rutas. Express lo llama cuando alguien hace next(err) o se lanza un error.'],
   ['middlewares', '¿Qué hace next(error) dentro de un middleware o un controlador?', 'Saltea los middlewares comunes que faltan y va directo al middleware de errores, que responde siempre con el mismo formato, por ejemplo 500 con un mensaje.'],
-  ['middlewares', '¿Para qué sirve un middleware al final de todas las rutas que responde 404?', 'Si ningún endpoint respondió, el pedido llega a ese último server.use y devuelve 404 "Ruta no encontrada" en JSON, en vez de la página por defecto de Express.'],
+  ['rutas', '¿Para qué sirve un middleware al final de todas las rutas que responde 404?', 'Si ningún endpoint respondió, el pedido llega a ese último server.use y devuelve 404 "Ruta no encontrada" en JSON, en vez de la página por defecto de Express.'],
   ['middlewares', '¿Cómo sería un middleware de validación para el register?', 'Revisa req.body: si falta username o password, o la contraseña es corta, responde 400 indicando qué campo falla; si está todo bien, llama a next() y el controlador solo crea.'],
-  ['middlewares', '¿Qué ventaja tiene validar en un middleware y no dentro del controlador?', 'Separa responsabilidades y permite reutilizar la misma validación, por ejemplo en el register y en el cambio de contraseña, sin repetir código.'],
+  ['controladores', '¿Qué ventaja tiene validar en un middleware y no dentro del controlador?', 'Separa responsabilidades y permite reutilizar la misma validación, por ejemplo en el register y en el cambio de contraseña, sin repetir código.'],
   ['middlewares', 'Un logger global hace console.log(req.body). ¿Qué problema de seguridad tiene?', 'En el login y el register deja las contraseñas en texto plano en la consola o en los logs. Hay que registrar el método y la ruta, nunca datos sensibles.'],
   ['middlewares', '¿Cómo funciona un middleware que limita los pedidos, por ejemplo 5 logins por minuto?', 'Guarda cuántos pedidos hizo cada usuario o IP y desde cuándo. Si se pasa del límite responde 429; si no, suma uno y llama a next().'],
   ['middlewares', '¿Qué código corresponde a "demasiados pedidos" y por qué no es 403?', '429 Too Many Requests. No es falta de permiso sino exceso de pedidos: el mismo cliente puede volver a intentar más tarde.'],
@@ -44,7 +54,6 @@ const Q = [
   ['middlewares', 'En server.get("/admin", verifyToken, checkRole("admin"), getAdmin), el token es válido pero el rol es "user". ¿Qué se responde y quién lo responde?', '403, y lo responde checkRole: verifyToken ya llamó a next() porque el token era válido, pero checkRole corta antes de llegar al controlador.'],
   ['middlewares', '¿Por qué un middleware no debería mandar dos respuestas distintas según el caso sin cortar con return?', 'Porque cada pedido admite una sola respuesta. Si no se corta con return, el código sigue y puede intentar responder de nuevo o llamar a next() después de haber respondido.'],
 
-  // ---------- JWT y sesión (20) ----------
   ['jwt', '¿Por qué un usuario no puede pasarse a "admin" editando el payload de su token?', 'Porque la firma se calcula con el header, el payload y JWT_SECRET: si cambia el payload, la firma deja de coincidir y jwt.verify lo rechaza.'],
   ['jwt', 'Si alguien roba un token válido, ¿puede usarlo?', 'Sí, hasta que venza: como la pulsera del recital, quien la tiene puesta pasa. Por eso conviene un expiresIn corto y cuidar dónde se guarda el token.'],
   ['jwt', '¿Qué pasa con los tokens ya entregados si se cambia JWT_SECRET?', 'Dejan de ser válidos, porque su firma no coincide con la clave nueva: todos los usuarios tienen que volver a loguearse.'],
@@ -54,21 +63,20 @@ const Q = [
   ['jwt', '¿Qué diferencia hay entre jwt.decode y jwt.verify?', 'decode solo lee el payload sin comprobar nada; verify comprueba la firma y el vencimiento. Para proteger una ruta siempre se usa verify.'],
   ['jwt', '¿Qué campos agrega jwt.sign al payload por su cuenta?', 'iat, la fecha en que se emitió, y, si se usa expiresIn, exp, la fecha en que vence. Los dos van en segundos.'],
   ['jwt', '¿Qué lanza jwt.verify con un token vencido y qué debería hacer verifyToken?', 'Un TokenExpiredError. El catch de verifyToken responde 403 "Token inválido o expirado" (como lo vimos en clase) para que el front mande a loguearse.'],
-  ['jwt', '¿Qué pasa si el front manda "Authorization: eyJ..." sin la palabra Bearer?', 'authHeader.split(" ")[1] da undefined, así que verifyToken lo trata como si no hubiera token y responde 401.'],
-  ['jwt', '¿Por qué el login no puede firmar el token antes de comparar la contraseña?', 'Porque entregaría acceso aunque la contraseña sea incorrecta. El orden es findOne, bcrypt.compare y, solo si da true, jwt.sign.'],
+  ['headers', '¿Qué pasa si el front manda "Authorization: eyJ..." sin la palabra Bearer?', 'authHeader.split(" ")[1] da undefined, así que verifyToken lo trata como si no hubiera token y responde 401.'],
+  ['controladores', '¿Por qué el login no puede firmar el token antes de comparar la contraseña?', 'Porque entregaría acceso aunque la contraseña sea incorrecta. El orden es findOne, bcrypt.compare y, solo si da true, jwt.sign.'],
   ['jwt', '¿Dónde va JWT_SECRET y por qué no se sube al repositorio?', 'En el archivo .env (process.env.JWT_SECRET), que está en el .gitignore. Si se sube, cualquiera que lo lea puede fabricar tokens válidos.'],
   ['jwt', '¿Qué pasa si process.env.JWT_SECRET llega undefined?', 'jwt.sign falla ("secretOrPrivateKey must have a value") y el login responde 500. Hay que cargar el .env con dotenv antes de usar la variable.'],
   ['jwt', 'Si los JWT no se guardan en el servidor, ¿cómo se cierra la sesión en todos los dispositivos?', 'Con una columna tokenVersion en User que viaja en el token: al cerrar todas las sesiones se le suma 1 y verifyToken rechaza los tokens con la versión vieja.'],
   ['jwt', '¿Por qué con JWT el servidor no necesita una tabla de sesiones?', 'Porque el token lleva los datos firmados: verificar la firma alcanza para saber quién hace el pedido, sin consultar la base en cada uno.'],
   ['jwt', 'El token es válido pero el usuario fue borrado de la base. ¿Qué responde GET /dashboard?', 'Si solo se verifica el token, responde como si nada. Por eso conviene buscar al usuario con findByPk(req.user.id) y responder 404 si ya no existe.'],
   ['jwt', '¿Qué expiresIn conviene y qué pasa si es muy largo o muy corto?', 'Algo como "1h". Si dura días, un token robado sirve mucho tiempo; si dura segundos, el usuario tiene que loguearse a cada rato.'],
-  ['jwt', '¿Cómo se entera el front de que el token venció?', 'La API responde 401 o 403 en una ruta protegida. El front lo detecta en el catch de Axios, borra el token y manda al usuario al login.'],
+  ['axios', '¿Cómo se entera el front de que el token venció?', 'La API responde 401 o 403 en una ruta protegida. El front lo detecta en el catch de Axios, borra el token y manda al usuario al login.'],
   ['jwt', 'Un compañero quiere guardar el token en la base en cada login. ¿Hace falta para que JWT funcione?', 'No: el token se valida con su firma. Guardarlo solo sirve para funciones extra, como listar dispositivos o revocar una sesión puntual.'],
-  ['jwt', '¿Por qué el catch de verifyToken tiene que responder con return?', 'Para cortar ahí el middleware. Si no, el código seguiría y podría terminar llamando a next() con un token inválido.'],
+  ['middlewares', '¿Por qué el catch de verifyToken tiene que responder con return?', 'Para cortar ahí el middleware. Si no, el código seguiría y podría terminar llamando a next() con un token inválido.'],
 
-  // ---------- Bcrypt (12) ----------
   ['bcrypt', '¿Por qué no sirve User.findOne({ where: { username, password } }) en el login?', 'Porque en la base está el hash y no la contraseña: nunca coincide. Se busca solo por username y después se usa bcrypt.compare.'],
-  ['bcrypt', 'Si el login responde "El usuario no existe" o "La contraseña es incorrecta" por separado, ¿qué problema hay?', 'Le confirma a un atacante qué usuarios existen. Conviene un único mensaje para los dos casos: "Credenciales incorrectas".'],
+  ['controladores', 'Si el login responde "El usuario no existe" o "La contraseña es incorrecta" por separado, ¿qué problema hay?', 'Le confirma a un atacante qué usuarios existen. Conviene un único mensaje para los dos casos: "Credenciales incorrectas".'],
   ['bcrypt', '¿Qué pasa si se olvida el await en const ok = bcrypt.compare(password, user.password)?', 'ok queda como una promesa, que siempre cuenta como verdadera: el if (!ok) nunca corta y cualquiera entra con cualquier contraseña.'],
   ['bcrypt', '¿Qué pasa si PATCH /me actualiza la contraseña sin hashearla?', 'Queda guardada en texto plano: el usuario ya no puede loguearse, porque compare espera un hash, y la contraseña queda expuesta en la base.'],
   ['bcrypt', '¿Por qué el hash de Bcrypt empieza con algo como $2b$12$?', 'Porque guarda adentro el algoritmo, las rondas y la sal. Por eso bcrypt.compare no necesita que le pasemos la sal: la saca del mismo hash.'],
@@ -76,11 +84,10 @@ const Q = [
   ['bcrypt', '¿Por qué que el hash sea lento es una ventaja?', 'Quien robe la base tiene que probar millones de contraseñas, y si cada intento tarda, la fuerza bruta deja de ser práctica. Para un usuario normal la demora no se nota.'],
   ['bcrypt', '¿Qué es un ataque de fuerza bruta y qué lo frena?', 'Probar contraseñas una tras otra. Bcrypt hace lento cada intento contra la base robada y un límite de intentos (429 o bloqueo temporal) frena los intentos contra la API.'],
   ['bcrypt', '¿Cómo se implementa "cambiar contraseña" de forma segura?', 'Detrás de verifyToken: pedir la actual y verificarla con bcrypt.compare, validar la nueva, hashearla con bcrypt.hash y recién ahí guardarla.'],
-  ['bcrypt', '¿Qué largo necesita la columna password y qué pasa si es corta?', 'Al menos 60 caracteres, por eso usamos STRING(255): el hash de Bcrypt mide 60. Si la columna es más corta, el hash se corta y el login falla siempre.'],
+  ['sequelize', '¿Qué largo necesita la columna password y qué pasa si es corta?', 'Al menos 60 caracteres, por eso usamos STRING(255): el hash de Bcrypt mide 60. Si la columna es más corta, el hash se corta y el login falla siempre.'],
   ['bcrypt', '¿Se puede validar el largo mínimo de la contraseña después de hashearla?', 'No: el hash siempre mide 60 caracteres. El largo se valida antes de bcrypt.hash, sobre la contraseña que escribió el usuario.'],
-  ['bcrypt', '¿Cómo se evita que el hash salga en GET /users?', 'Con attributes: { exclude: ["password"] } en el findAll, o armando la respuesta solo con los campos públicos.'],
+  ['sequelize', '¿Cómo se evita que el hash salga en GET /users?', 'Con attributes: { exclude: ["password"] } en el findAll, o armando la respuesta solo con los campos públicos.'],
 
-  // ---------- CORS (10) ----------
   ['cors', 'Con cors({ origin: "http://localhost:5173" }), ¿qué pasa si Vite levanta el front en el 5174 porque el 5173 estaba ocupado?', 'Cambió el puerto, así que es otro origen: el navegador bloquea las respuestas. Hay que agregar ese origen o liberar el 5173.'],
   ['cors', '¿CORS protege a la API de que alguien le pegue con Postman o con un script?', 'No: CORS lo aplica solo el navegador. Para proteger la API hacen falta autenticación (JWT) y autorización (roles), no CORS.'],
   ['cors', '¿Qué es el pedido preflight (OPTIONS)?', 'Una consulta previa que hace el navegador antes de ciertos pedidos, por ejemplo con el header Authorization o con PUT y DELETE, para preguntar si ese origen y ese método están permitidos.'],
@@ -88,48 +95,172 @@ const Q = [
   ['cors', '¿Dónde tiene que ir server.use(cors()) respecto de verifyToken?', 'Antes. Si verifyToken corre primero, el preflight OPTIONS llega sin token, recibe 401 sin los headers de CORS y el navegador bloquea todo.'],
   ['cors', '¿Cómo se permite más de un origen?', 'Pasándole un array: cors({ origin: ["http://localhost:5173", "https://mi-front.netlify.app"] }).'],
   ['cors', '¿Por qué el error de CORS aparece en la consola del navegador y no en la de la API?', 'Porque la API respondió normalmente. Es el navegador el que, al no ver el permiso en los headers de la respuesta, no se la entrega al código de React.'],
-  ['cors', '¿Qué header de la respuesta habilita CORS?', 'Access-Control-Allow-Origin, que agrega la librería cors con el origen permitido, o con * si se permite cualquiera.'],
+  ['headers', '¿Qué header de la respuesta habilita CORS?', 'Access-Control-Allow-Origin, que agrega la librería cors con el origen permitido, o con * si se permite cualquiera.'],
   ['cors', 'Al publicar el front en Internet, ¿qué hay que cambiar en CORS?', 'Agregar el dominio publicado del front en origin. Si solo figura localhost:5173, el front publicado queda bloqueado.'],
-  ['cors', '¿Cómo se ve un error de CORS desde Axios?', 'El pedido cae en el catch con "Network Error" y sin err.response, aunque la API haya respondido: el navegador no dejó leer la respuesta.'],
+  ['axios', '¿Cómo se ve un error de CORS desde Axios?', 'El pedido cae en el catch con "Network Error" y sin err.response, aunque la API haya respondido: el navegador no dejó leer la respuesta.'],
 
-  // ---------- Roles y permisos (13) ----------
-  ['permisos', '¿Por qué no alcanza con esconder el botón "Borrar" en React para los que no son admin?', 'Porque cualquiera puede mandar el DELETE con Postman o desde la consola. La regla tiene que estar en la API, con checkRole; el front solo acomoda la pantalla.'],
-  ['permisos', '¿Por qué el register tiene que ignorar el rol que llega en el body?', 'Si lo aceptara, cualquiera se registraría como admin mandando { rol: "admin" }. El rol se pone por defecto en "user" y solo lo cambia un admin.'],
-  ['permisos', '¿Qué problema tiene hacer User.update(req.body) en PATCH /me?', 'Deja cambiar cualquier campo, incluso rol o plan. Hay que elegir qué campos se aceptan, por ejemplo solo nombre y bio.'],
-  ['permisos', '¿Cómo se asegura que un usuario solo edite su propio perfil?', 'Usando PATCH /me con el id de req.user, que sale del token, o, si la ruta es /users/:id, comparando ese id con req.user.id y respondiendo 403 si no coincide.'],
-  ['permisos', 'Un usuario quiere borrar algo que existe pero es de otro. ¿Se responde 403 o 404?', '403 dice "existe, pero no podés"; algunos prefieren 404 para no revelar que existe. Lo importante es no borrarlo y responder siempre igual.'],
-  ['permisos', '¿Cómo se combina "el dueño o un admin" en un mismo middleware?', 'Si req.user.rol es "admin" o req.user.id coincide con Number(req.params.id), llama a next(); si no, 403. Va después de verifyToken.'],
-  ['permisos', '¿Qué diferencia hay entre proteger por rol y proteger por plan?', 'El rol define qué puede administrar; el plan, a qué funciones pagas accede. Las dos son autorización y se revisan en un middleware después de verifyToken.'],
-  ['permisos', '¿Por qué un middleware de plan conviene que lea el plan de la base y no del token?', 'Porque el plan puede cambiar (al suscribirse o al vencer) mientras el token sigue vivo. Leyéndolo con findByPk, el cambio vale al instante.'],
-  ['permisos', '¿Cómo sería un middleware que deja pasar solo a usuarios con el email verificado?', 'Después de verifyToken busca al usuario: si emailVerificado es false responde 403 "Verificá tu email" y, si es true, llama a next().'],
-  ['permisos', '¿Qué es el principio de menor privilegio aplicado a la API?', 'Dar a cada usuario solo los permisos que necesita: todos empiezan como "user" y las rutas de administración quedan detrás de checkRole("admin").'],
-  ['permisos', '¿Por qué GET /users no debería devolver todos los campos a cualquier usuario logueado?', 'Expone datos personales como el email, el rol o las fechas. Hay que elegir los atributos públicos y dejar el resto solo para el dueño o el admin.'],
-  ['permisos', 'Si el register siempre crea "user", ¿cómo aparece el primer admin?', 'Creándolo al iniciar el servidor si no hay ninguno (con la contraseña hasheada) o cambiando el rol a mano en la base. Después, ese admin promueve a otros.'],
-  ['permisos', 'Si checkRole no encuentra req.user, ¿debería responder 403?', 'Mejor 401: si no hay usuario es porque faltó autenticarse. En la práctica no pasa si verifyToken siempre va antes.'],
+  ['middlewares', '¿Por qué no alcanza con esconder el botón "Borrar" en React para los que no son admin?', 'Porque cualquiera puede mandar el DELETE con Postman o desde la consola. La regla tiene que estar en la API, con checkRole; el front solo acomoda la pantalla.'],
+  ['controladores', '¿Por qué el register tiene que ignorar el rol que llega en el body?', 'Si lo aceptara, cualquiera se registraría como admin mandando { rol: "admin" }. El rol se pone por defecto en "user" y solo lo cambia un admin.'],
+  ['controladores', '¿Qué problema tiene hacer User.update(req.body) en PATCH /me?', 'Deja cambiar cualquier campo, incluso rol o plan. Hay que elegir qué campos se aceptan, por ejemplo solo nombre y bio.'],
+  ['rutas', '¿Cómo se asegura que un usuario solo edite su propio perfil?', 'Usando PATCH /me con el id de req.user, que sale del token, o, si la ruta es /users/:id, comparando ese id con req.user.id y respondiendo 403 si no coincide.'],
+  ['controladores', 'Un usuario quiere borrar algo que existe pero es de otro. ¿Se responde 403 o 404?', '403 dice "existe, pero no podés"; algunos prefieren 404 para no revelar que existe. Lo importante es no borrarlo y responder siempre igual.'],
+  ['middlewares', '¿Cómo se combina "el dueño o un admin" en un mismo middleware?', 'Si req.user.rol es "admin" o req.user.id coincide con Number(req.params.id), llama a next(); si no, 403. Va después de verifyToken.'],
+  ['middlewares', '¿Qué diferencia hay entre proteger por rol y proteger por plan?', 'El rol define qué puede administrar; el plan, a qué funciones pagas accede. Las dos son autorización y se revisan en un middleware después de verifyToken.'],
+  ['middlewares', '¿Por qué un middleware de plan conviene que lea el plan de la base y no del token?', 'Porque el plan puede cambiar (al suscribirse o al vencer) mientras el token sigue vivo. Leyéndolo con findByPk, el cambio vale al instante.'],
+  ['middlewares', '¿Cómo sería un middleware que deja pasar solo a usuarios con el email verificado?', 'Después de verifyToken busca al usuario: si emailVerificado es false responde 403 "Verificá tu email" y, si es true, llama a next().'],
+  ['rutas', '¿Qué es el principio de menor privilegio aplicado a la API?', 'Dar a cada usuario solo los permisos que necesita: todos empiezan como "user" y las rutas de administración quedan detrás de checkRole("admin").'],
+  ['controladores', '¿Por qué GET /users no debería devolver todos los campos a cualquier usuario logueado?', 'Expone datos personales como el email, el rol o las fechas. Hay que elegir los atributos públicos y dejar el resto solo para el dueño o el admin.'],
+  ['sequelize', 'Si el register siempre crea "user", ¿cómo aparece el primer admin?', 'Creándolo al iniciar el servidor si no hay ninguno (con la contraseña hasheada) o cambiando el rol a mano en la base. Después, ese admin promueve a otros.'],
+  ['middlewares', 'Si checkRole no encuentra req.user, ¿debería responder 403?', 'Mejor 401: si no hay usuario es porque faltó autenticarse. En la práctica no pasa si verifyToken siempre va antes.'],
 
-  // ---------- Códigos y errores (10) ----------
-  ['errores', '¿Qué código corresponde a cada caso: falta el token, token inválido y rol insuficiente?', 'Falta el token: 401. Token inválido o vencido: 403, como lo vimos en clase (algunos usan 401). Rol insuficiente: 403.'],
-  ['errores', '¿Qué responde el register si el username ya existe?', '400 (o 409 Conflict) con un mensaje claro. Se puede revisar antes con findOne o atrapar el SequelizeUniqueConstraintError.'],
-  ['errores', '¿Qué es SequelizeUniqueConstraintError y cuándo aparece?', 'El error que lanza Sequelize al guardar un valor repetido en una columna con unique: true, por ejemplo al registrar dos veces el mismo email.'],
-  ['errores', '¿Por qué no conviene responder res.status(500).json(error) con el error completo?', 'Puede mostrar detalles internos (consultas, tablas, rutas del servidor) que le sirven a un atacante. Se responde un mensaje genérico y el detalle va a console.error.'],
-  ['errores', '¿Qué diferencia hay entre validar en el modelo (allowNull, validate) y en el controlador?', 'El modelo es la última barrera: aunque el controlador se olvide de algo, no entran datos inválidos. El controlador valida antes para responder 400 con un mensaje claro.'],
-  ['errores', '¿Qué validación de Sequelize sirve para el email y qué pasa si falla?', 'validate: { isEmail: true }. Si el valor no es un email, Sequelize lanza un SequelizeValidationError que el controlador convierte en un 400.'],
-  ['errores', '¿Por qué las consultas de Sequelize evitan la inyección SQL?', 'Porque Sequelize escapa los valores en lugar de pegarlos tal cual en el SQL: un username como "\' OR 1=1 --" se busca como texto y no se ejecuta.'],
-  ['errores', '¿Con qué código responden un login y un register exitosos?', 'El login responde 200 con el token y algunos datos públicos; el register responde 201 Created, porque se creó un recurso nuevo.'],
-  ['errores', 'Un DELETE protegido salió bien y no hay nada para devolver. ¿Qué código corresponde?', '204 No Content, o 200 con un mensaje. Lo importante es que no sea un 4xx, porque no hubo ningún error.'],
-  ['errores', '¿Por qué los controladores async con Sequelize necesitan try/catch?', 'Si la consulta falla (base caída, dato repetido) y no hay catch, el pedido queda sin respuesta o se corta mal. Con catch se responde 400 o 500 según el caso.'],
+  ['jwt', '¿Qué código corresponde a cada caso: falta el token, token inválido y rol insuficiente?', 'Falta el token: 401. Token inválido o vencido: 403, como lo vimos en clase (algunos usan 401). Rol insuficiente: 403.'],
+  ['controladores', '¿Qué responde el register si el username ya existe?', '400 (o 409 Conflict) con un mensaje claro. Se puede revisar antes con findOne o atrapar el SequelizeUniqueConstraintError.'],
+  ['sequelize', '¿Qué es SequelizeUniqueConstraintError y cuándo aparece?', 'El error que lanza Sequelize al guardar un valor repetido en una columna con unique: true, por ejemplo al registrar dos veces el mismo email.'],
+  ['controladores', '¿Por qué no conviene responder res.status(500).json(error) con el error completo?', 'Puede mostrar detalles internos (consultas, tablas, rutas del servidor) que le sirven a un atacante. Se responde un mensaje genérico y el detalle va a console.error.'],
+  ['sequelize', '¿Qué diferencia hay entre validar en el modelo (allowNull, validate) y en el controlador?', 'El modelo es la última barrera: aunque el controlador se olvide de algo, no entran datos inválidos. El controlador valida antes para responder 400 con un mensaje claro.'],
+  ['sequelize', '¿Qué validación de Sequelize sirve para el email y qué pasa si falla?', 'validate: { isEmail: true }. Si el valor no es un email, Sequelize lanza un SequelizeValidationError que el controlador convierte en un 400.'],
+  ['sql', '¿Por qué las consultas de Sequelize evitan la inyección SQL?', 'Porque Sequelize escapa los valores en lugar de pegarlos tal cual en el SQL: un username como "\' OR 1=1 --" se busca como texto y no se ejecuta.'],
+  ['controladores', '¿Con qué código responden un login y un register exitosos?', 'El login responde 200 con el token y algunos datos públicos; el register responde 201 Created, porque se creó un recurso nuevo.'],
+  ['controladores', 'Un DELETE protegido salió bien y no hay nada para devolver. ¿Qué código corresponde?', '204 No Content, o 200 con un mensaje. Lo importante es que no sea un 4xx, porque no hubo ningún error.'],
+  ['controladores', '¿Por qué los controladores async con Sequelize necesitan try/catch?', 'Si la consulta falla (base caída, dato repetido) y no hay catch, el pedido queda sin respuesta o se corta mal. Con catch se responde 400 o 500 según el caso.'],
 
-  // ---------- Seguridad en el front (10) ----------
-  ['front', '¿Cómo se manda el token en todas las llamadas de Axios sin repetirlo?', 'Con una instancia (axios.create) y un interceptor de request que lea localStorage.getItem("token") y agregue el header Authorization con "Bearer " + token.'],
-  ['front', '¿Para qué sirve un interceptor de respuesta en Axios?', 'Para atrapar en un solo lugar los 401 y 403: borrar el token, avisar que la sesión venció y mandar al login.'],
-  ['front', '¿Qué riesgo tiene guardar el token en localStorage?', 'Cualquier script que corra en la página puede leerlo. Por eso no se agrega código de terceros sin revisar ni se muestra como HTML lo que escribe el usuario.'],
-  ['front', '¿Cómo se arma una ruta protegida con React Router?', 'Un componente que revisa si hay token: si no hay, devuelve <Navigate to="/login" />; si hay, muestra la página. Se usa envolviendo el element de la ruta.'],
-  ['front', 'Si la ruta protegida del front solo revisa que exista un token, ¿qué pasa con uno vencido?', 'Deja ver la pantalla, pero los pedidos a la API fallan con 401 o 403. El front tiene que reaccionar a esas respuestas y mandar al login.'],
-  ['front', '¿Por qué el front no tiene que guardar la contraseña, ni siquiera en un estado?', 'Después del login ya no la necesita: alcanza con el token. Guardarla solo suma riesgo si alguien accede a la memoria o al almacenamiento del navegador.'],
-  ['front', '¿Cómo se cierra la sesión correctamente en el front?', 'Se borra el token con localStorage.removeItem("token"), se limpia el estado del usuario y se navega al login con useNavigate, reemplazando el historial.'],
-  ['front', '¿Para qué sirve { replace: true } en navigate("/login", { replace: true })?', 'Reemplaza la entrada del historial: con la flecha de atrás, el usuario no vuelve a la pantalla protegida.'],
-  ['front', '¿Cómo se muestra el nombre del usuario logueado sin guardar todo en localStorage?', 'Pidiéndolo a GET /me con el token, en un useEffect al cargar, y guardándolo en un estado. La fuente de verdad es la API.'],
-  ['front', '¿Cómo se maneja en el front el 403 de un middleware de plan?', 'En el catch se revisa si err.response.status es 403 y se muestra un Alert con el mensaje de la API, por ejemplo "Necesitás el plan premium", en vez de un error genérico.'],
+  ['axios', '¿Cómo se manda el token en todas las llamadas de Axios sin repetirlo?', 'Con una instancia (axios.create) y un interceptor de request que lea localStorage.getItem("token") y agregue el header Authorization con "Bearer " + token.'],
+  ['axios', '¿Para qué sirve un interceptor de respuesta en Axios?', 'Para atrapar en un solo lugar los 401 y 403: borrar el token, avisar que la sesión venció y mandar al login.'],
+  ['react', '¿Qué riesgo tiene guardar el token en localStorage?', 'Cualquier script que corra en la página puede leerlo. Por eso no se agrega código de terceros sin revisar ni se muestra como HTML lo que escribe el usuario.'],
+  ['router', '¿Cómo se arma una ruta protegida con React Router?', 'Un componente que revisa si hay token: si no hay, devuelve <Navigate to="/login" />; si hay, muestra la página. Se usa envolviendo el element de la ruta.'],
+  ['router', 'Si la ruta protegida del front solo revisa que exista un token, ¿qué pasa con uno vencido?', 'Deja ver la pantalla, pero los pedidos a la API fallan con 401 o 403. El front tiene que reaccionar a esas respuestas y mandar al login.'],
+  ['usestate', '¿Por qué el front no tiene que guardar la contraseña, ni siquiera en un estado?', 'Después del login ya no la necesita: alcanza con el token. Guardarla solo suma riesgo si alguien accede a la memoria o al almacenamiento del navegador.'],
+  ['router', '¿Cómo se cierra la sesión correctamente en el front?', 'Se borra el token con localStorage.removeItem("token"), se limpia el estado del usuario y se navega al login con useNavigate, reemplazando el historial.'],
+  ['router', '¿Para qué sirve { replace: true } en navigate("/login", { replace: true })?', 'Reemplaza la entrada del historial: con la flecha de atrás, el usuario no vuelve a la pantalla protegida.'],
+  ['useeffect', '¿Cómo se muestra el nombre del usuario logueado sin guardar todo en localStorage?', 'Pidiéndolo a GET /me con el token, en un useEffect al cargar, y guardándolo en un estado. La fuente de verdad es la API.'],
+  ['axios', '¿Cómo se maneja en el front el 403 de un middleware de plan?', 'En el catch se revisa si err.response.status es 403 y se muestra un Alert con el mensaje de la API, por ejemplo "Necesitás el plan premium", en vez de un error genérico.'],
+
+  // ---------- 101–200: agregadas con la lista de temas del profe ----------
+  // React
+  ['react', '¿Por qué conviene separar la app en componentes como LoginForm, UserCard y Navbar en vez de tener todo en App.jsx?', 'Cada uno tiene una sola responsabilidad, se reutiliza (UserCard en la lista y en el perfil) y un error se busca en un archivo chico. App.jsx queda solo con las rutas.'],
+  ['react', 'Un componente hijo tiene que avisarle al padre que se borró un usuario. ¿Cómo lo hace si las props son de solo lectura?', 'El padre le pasa una función por props (onDelete) y el hijo la llama con el id. El padre cambia su estado y la lista se vuelve a dibujar.'],
+  ['react', '¿Qué pasa si en un map se usa key={Math.random()}?', 'En cada render las keys cambian y React cree que todos los elementos son nuevos: los vuelve a crear, se pierde lo escrito en los inputs y todo es más lento. La key tiene que ser estable, como el id.'],
+  ['react', '¿Qué diferencia hay entre onClick={borrar(id)} y onClick={() => borrar(id)}?', 'La primera ejecuta borrar apenas se dibuja el componente, y en cada render. La segunda pasa una función que recién se ejecuta al hacer clic.'],
+  ['react', '¿Cómo se maneja todo el formulario de register con un solo estado?', 'Con form = { username, email, password } y un handleChange que use el name del input: setForm({ ...form, [e.target.name]: e.target.value }). Un mismo onChange sirve para todos.'],
+  ['react', '¿Para qué sirve el atributo name en los TextField del formulario?', 'Para que handleChange sepa qué campo del estado actualizar con e.target.name. Tiene que coincidir con la clave del objeto del estado.'],
+  ['react', '¿Qué es un componente de layout?', 'Uno que envuelve a las páginas con lo que se repite, como la Navbar y el pie, y recibe el contenido de cada página. Así la Navbar no se copia en cada página.'],
+  ['react', '¿Qué es children en React?', 'Lo que se escribe entre la etiqueta de apertura y la de cierre de un componente: <Card><p>Hola</p></Card>. Card lo recibe en props.children y decide dónde mostrarlo.'],
+  ['react', '¿Qué diferencia hay entre export default y un export con nombre?', 'export default es uno por archivo y se importa con cualquier nombre (import Login from…). Los exports con nombre pueden ser varios y se importan entre llaves con el nombre exacto: import { api } from…'],
+  ['react', '¿Qué hace que un componente se vuelva a renderizar?', 'Un cambio en su estado, un cambio en sus props o que se vuelva a renderizar el componente padre. Cambiar una variable común no provoca nada.'],
+  ['react', '¿Cómo se muestra el error de cada campo en el formulario?', 'Con un estado errores ({ username: "Obligatorio" }) y en cada TextField error={!!errores.username} y helperText={errores.username}. El error se limpia cuando el usuario vuelve a escribir.'],
+
+  // React Router DOM
+  ['router', '¿Qué diferencia hay entre <Route path="/users/:id"> y <Route path="/users">?', 'La primera recibe un parámetro, el id, que se lee con useParams; la segunda es una ruta fija. /users/5 coincide con la primera y no con la segunda.'],
+  ['router', '¿Para qué sirve una ruta con path="*"?', 'Atrapa cualquier URL que no coincidió con otra ruta. Se usa para una página 404 del front, con un Link para volver al inicio.'],
+  ['router', '¿Qué es una ruta anidada y para qué sirve <Outlet />?', 'Una ruta dentro de otra: el padre (un layout con la Navbar) se dibuja siempre y <Outlet /> marca dónde va la página hija que coincide con la URL.'],
+  ['router', '¿Qué diferencia hay entre <Navigate to="/login" /> y navigate("/login")?', 'Navigate es un componente: redirige apenas se dibuja, por eso sirve en una ruta protegida. navigate es una función de useNavigate que se llama en un evento, por ejemplo después del login.'],
+  ['router', 'Alguien entra a /dashboard sin sesión y lo mandan al login. ¿Cómo se lo devuelve a /dashboard después de loguearse?', 'La ruta protegida redirige con state: { from: location } (de useLocation) y el login, al terminar, hace navigate(from || "/", { replace: true }).'],
+  ['router', '¿Para qué sirve useSearchParams?', 'Para leer y cambiar la query de la URL en el front, como ?buscar=ana. Así un filtro queda en la URL y se mantiene al recargar o al compartir el link.'],
+  ['router', '¿De qué tipo llega el id que devuelve useParams?', 'Siempre como texto: { id: "5" }. Para compararlo con el id numérico de un usuario hay que convertirlo con Number(id).'],
+
+  // useState
+  ['usestate', 'Después de setUser(nuevo), ¿por qué un console.log(user) en la misma función muestra el valor viejo?', 'Porque el estado cambia en el próximo render: dentro de la misma función, user sigue valiendo lo anterior. Si hace falta el valor nuevo, se usa la variable nuevo.'],
+  ['usestate', '¿Cuándo hay que escribir setContador(prev => prev + 1)?', 'Cuando el valor nuevo depende del anterior. Dos setContador(contador + 1) seguidos suman 1, porque los dos leen el mismo valor; con prev suman 2.'],
+  ['usestate', '¿Con qué valor inicial conviene declarar el estado de la lista de usuarios y por qué?', 'Con [] (array vacío): así users.map funciona desde el primer render. Si arranca en null, el map rompe antes de que llegue la respuesta de la API.'],
+  ['usestate', '¿Cómo se agrega a la lista el usuario que se acaba de crear con un POST?', 'Con setUsers([...users, nuevo]), usando el usuario que devolvió la API, que ya trae su id. Con push no se vuelve a dibujar.'],
+  ['usestate', '¿Cómo se saca de la lista el usuario que se borró con DELETE?', 'Con setUsers(users.filter(u => u.id !== id)), recién cuando la API respondió bien. filter devuelve un array nuevo.'],
+  ['usestate', '¿Cómo se actualiza un usuario dentro de la lista después de un PATCH?', 'Con map, reemplazando solo el que cambió: setUsers(users.map(u => u.id === editado.id ? editado : u)).'],
+  ['usestate', '¿Qué pasa si se hace user.nombre = "Ana" y después setUser(user)?', 'React compara la referencia, ve el mismo objeto y no vuelve a dibujar. Hay que crear un objeto nuevo: setUser({ ...user, nombre: "Ana" }).'],
+  ['usestate', '¿Qué conviene guardar en el estado y qué se puede calcular?', 'Se guarda lo que cambia por el usuario o por la API, como la lista o el texto del buscador. Lo que se deduce, como la lista filtrada o la cantidad, se calcula en cada render.'],
+  ['usestate', '¿Por qué el estado de una página se pierde al ir a otra?', 'Porque al navegar el componente se desmonta y su estado se borra. Si el dato tiene que sobrevivir, va en un componente de más arriba, en localStorage o se vuelve a pedir a la API.'],
+  ['usestate', '¿Se puede llamar a useState dentro de un if?', 'No: los hooks se llaman al principio del componente y siempre en el mismo orden, porque React usa ese orden para saber qué estado es cuál.'],
+  ['usestate', '¿Cómo se maneja con estado un checkbox de "Recordarme"?', 'Con un estado booleano: checked={recordar} y onChange={e => setRecordar(e.target.checked)}. En un checkbox se lee checked, no value.'],
+
+  // useEffect
+  ['useeffect', '¿Por qué no se pone async directamente en la función de useEffect?', 'Porque useEffect espera que devuelva nada o una función de limpieza, y una función async devuelve una promesa. Se declara una función async adentro y se la llama.'],
+  ['useeffect', 'Un useEffect pide GET /users y hace setUsers, pero no tiene array de dependencias. ¿Qué pasa?', 'Un bucle infinito: el set provoca un render, el render vuelve a ejecutar el efecto, que vuelve a pedir, y la API recibe pedidos sin parar.'],
+  ['useeffect', 'En /users/:id, ¿por qué el useEffect lleva [id] en las dependencias?', 'Al pasar de /users/5 a /users/8 el componente no se desmonta, solo cambia el id. Con [id] el efecto vuelve a pedir el usuario nuevo; sin eso, se ve el anterior.'],
+  ['useeffect', '¿Para qué sirve la función de limpieza de useEffect?', 'Se ejecuta antes de repetir el efecto y al desmontar el componente. Sirve, por ejemplo, para clearInterval o para cancelar un setTimeout que quedó pendiente.'],
+  ['useeffect', '¿Por qué en desarrollo el useEffect se ejecuta dos veces al cargar la página?', 'Por el StrictMode de main.jsx: React monta, desmonta y vuelve a montar para detectar efectos sin limpieza. En el build final se ejecuta una sola vez.'],
+  ['useeffect', '¿Cómo se evita hacer setUsers si el usuario ya se fue de la página antes de que llegue la respuesta?', 'Con una variable let activo = true dentro del efecto, que la limpieza pone en false. Antes de hacer setUsers se pregunta if (activo).'],
+  ['useeffect', '¿Cómo se buscan usuarios cada vez que cambia el texto del buscador?', 'Con un useEffect con [busqueda] que llama a GET /users?nombre=… Conviene esperar unos 300 ms con setTimeout (y limpiarlo) para no pedir en cada letra.'],
+  ['useeffect', '¿Dónde se pone el loading en true y en false cuando el pedido está dentro de un useEffect?', 'setLoading(true) antes del pedido y setLoading(false) en el finally, así se apaga tanto si salió bien como si falló.'],
+  ['useeffect', '¿Por qué no se llama a navigate("/login") directo en el cuerpo del componente?', 'Porque el cuerpo se ejecuta durante el render y navegar ahí es un efecto secundario: React avisa con un error. Se hace en un useEffect, en un evento o devolviendo <Navigate />.'],
+  ['useeffect', '¿Qué pasa si el efecto usa una variable que no está en el array de dependencias?', 'El efecto se queda con el valor del primer render y no se entera de los cambios. El linter de React avisa que falta esa dependencia.'],
+  ['useeffect', '¿Para qué sirve useEffect(() => localStorage.setItem("tema", tema), [tema])?', 'Para guardar el tema cada vez que cambia, sin repetir el setItem en cada lugar del código que lo modifica.'],
+
+  // Link
+  ['link', '¿Por qué se usa <Link to="/register"> y no <a href="/register">?', 'El <a> recarga toda la página y se pierde el estado de React. Link cambia la URL y el componente que se muestra, sin recargar.'],
+  ['link', '¿Qué pasa con el estado de la app si se navega con un <a href>?', 'La página se recarga completa: el estado en memoria se pierde y React arranca de cero. Solo sobrevive lo que estaba guardado en localStorage.'],
+  ['link', '¿Cómo se arma un Link al perfil de cada usuario de la lista?', 'Con un template string: <Link to={`/users/${user.id}`}>Ver perfil</Link>. La ruta tiene que estar declarada como /users/:id.'],
+  ['link', '¿Cuándo se usa Link y cuándo useNavigate?', 'Link cuando el usuario hace clic en algo que lleva a otra página. useNavigate cuando hay que navegar desde el código, por ejemplo después del login o al cerrar sesión.'],
+  ['link', '¿Qué diferencia hay entre Link y NavLink?', 'NavLink sabe si su ruta es la actual y le agrega la clase active (o da isActive para los estilos). Sirve para marcar en la Navbar la página en la que está el usuario.'],
+  ['link', '¿Cómo se usa un Link con un botón de Material UI?', 'Con la prop component: <Button component={Link} to="/login">Ingresar</Button>. Se ve como botón y navega como Link.'],
+  ['link', '¿Qué pasa si el to de un Link no empieza con "/"?', 'Es una ruta relativa y se suma a la URL actual: desde /users, to="5" lleva a /users/5. Con "/" adelante, siempre parte de la raíz.'],
+  ['link', '¿Sirve Link para ir a otro sitio, como la documentación de Express?', 'No: Link es para las rutas de la app. Para otro sitio se usa <a href="https://…" target="_blank" rel="noreferrer">.'],
+  ['link', '¿Puede un Link pasarle datos a la página siguiente sin ponerlos en la URL?', 'Sí, con la prop state: <Link to="/editar" state={{ user }}>. La página destino los lee con useLocation().state, pero se pierden al recargar.'],
+  ['link', '¿Por qué un Link fuera de <BrowserRouter> rompe la app?', 'Porque Link necesita el contexto del router para cambiar la URL y, sin él, lanza un error. Por eso BrowserRouter envuelve a <App /> en main.jsx.'],
+
+  // Rutas
+  ['rutas', 'En el mismo archivo hay router.get("/:id") y router.get("/me"). ¿Por qué importa el orden?', 'Express prueba las rutas en orden: si "/:id" va primero, GET /me entra ahí con id = "me". Las rutas fijas van antes que las que tienen parámetros.'],
+  ['rutas', '¿Cómo se protege un solo endpoint y cómo un archivo de rutas entero?', 'Uno solo: router.delete("/:id", verifyToken, deleteUser). Todo el archivo: router.use(verifyToken) arriba de las rutas, o server.use("/admin", verifyToken, adminRoutes).'],
+  ['rutas', '¿Qué es express.Router() y para qué sirve?', 'Crea un enrutador para agrupar las rutas de un recurso en su propio archivo. Después se monta en index.js con server.use("/users", userRoutes).'],
+  ['rutas', 'userRoutes tiene router.get("/:id") y se monta con server.use("/users", userRoutes). ¿Qué URL lo ejecuta?', 'GET /users/5: el prefijo del server.use se suma al path del router.'],
+  ['rutas', '¿Qué pasa si dos rutas tienen el mismo método y el mismo path?', 'Express ejecuta la primera que coincide y la segunda nunca se alcanza, salvo que la primera llame a next(). No da error, por eso cuesta encontrarlo.'],
+  ['rutas', '¿Por qué las rutas son sustantivos (/users) y el método indica la acción?', 'Porque así GET, POST, PATCH y DELETE sobre /users y /users/:id cubren todo el CRUD sin rutas como /borrarUsuario. Es la convención REST y hace la API predecible.'],
+
+  // Bcrypt
+  ['bcrypt', '¿Por qué dos usuarios con la misma contraseña tienen hashes distintos?', 'Porque Bcrypt agrega una sal aleatoria en cada hash. Así no se puede saber que comparten contraseña ni usar tablas de hashes ya calculados.'],
+
+  // Sequelize
+  ['sequelize', '¿Qué diferencia hay entre User.create(req.body) y User.create({ username, email, password: hash })?', 'La primera guarda lo que mande el cliente, incluso campos como rol. La segunda elige los campos y guarda el hash en lugar de la contraseña.'],
+  ['sequelize', '¿Qué devuelve User.update y por qué no alcanza para responder el usuario actualizado?', 'Devuelve un array con la cantidad de filas afectadas, como [1], no el usuario. Para responderlo se lo busca después con findByPk, o se usa user.save() sobre el que ya se buscó.'],
+  ['sequelize', '¿Cómo se sabe si destroy borró algo?', 'destroy({ where: { id } }) devuelve cuántas filas borró: si es 0, el id no existía y se responde 404.'],
+  ['sequelize', '¿Qué son createdAt y updatedAt?', 'Columnas que Sequelize agrega y completa solo en cada modelo (salvo con timestamps: false). Sirven para mostrar desde cuándo existe un usuario o cuándo se editó.'],
+  ['sequelize', '¿Qué pasa si se usa findAll cuando se espera un solo usuario?', 'findAll devuelve siempre un array, aunque haya uno o ninguno: user.username da undefined. Para uno solo se usa findOne o findByPk, que devuelven el objeto o null.'],
+  ['sequelize', '¿Qué pasa si se usa include sin haber definido la relación entre los modelos?', 'Sequelize lanza un error del tipo "Post is not associated to User". Las relaciones (hasMany, belongsTo) se definen en models/index.js, que se importa al arrancar.'],
+
+  // CORS
+  ['cors', '¿Por qué cors({ origin: "*" }) no conviene en producción?', 'Deja que cualquier página web llame a la API desde el navegador de un usuario. Conviene permitir solo los orígenes del front propio.'],
+  ['cors', '¿Qué es un origen y cuándo dos URLs son de distinto origen?', 'Origen = protocolo + dominio + puerto. http://localhost:5173 y http://localhost:3000 son orígenes distintos por el puerto, aunque estén en la misma compu.'],
+
+  // Postgres o MySQL
+  ['sql', '¿Qué diferencia hay entre $1 (pg) y ? (MySQL) en una consulta?', 'Son los marcadores de parámetros: PostgreSQL usa $1, $2… y MySQL usa ?. En los dos, los valores van aparte en un array y la librería los escapa.'],
+  ['sql', '¿Por qué no conviene usar el username como clave primaria?', 'Porque el usuario puede querer cambiarlo y habría que actualizarlo en todas las tablas que lo referencian. Un id autoincremental no cambia nunca; el username va con UNIQUE.'],
+  ['sql', '¿Qué pasa si se intenta repetir un email en una columna UNIQUE?', 'La base rechaza el INSERT: en PostgreSQL con el código 23505 y en MySQL con ER_DUP_ENTRY. La API lo convierte en un 400 o 409 con un mensaje claro.'],
+  ['sql', '¿Qué diferencia hay entre DELETE FROM users y DROP TABLE users?', 'DELETE borra filas (con WHERE, solo algunas) y la tabla sigue existiendo. DROP TABLE elimina la tabla entera con su estructura.'],
+  ['sql', '¿Qué pasa si se borra un usuario que tiene posts relacionados por clave foránea?', 'La base lo rechaza para no dejar posts huérfanos, salvo que la clave tenga ON DELETE CASCADE, que borra los posts junto con el usuario.'],
+  ['sql', '¿Qué hace un JOIN entre users y posts?', 'Junta las filas relacionadas por la clave foránea: SELECT * FROM posts JOIN users ON users.id = posts.userId trae cada post con su autor. En Sequelize se hace con include.'],
+  ['sql', '¿Qué diferencia hay entre VARCHAR(50) y TEXT?', 'VARCHAR limita el largo, como el de un username; TEXT acepta textos largos, como una bio. En Sequelize son STRING(50) y TEXT.'],
+  ['sql', '¿Qué es una transacción y cuándo hace falta?', 'Agrupa varias operaciones para que se guarden todas o ninguna (COMMIT o ROLLBACK). Por ejemplo, crear el usuario y su perfil: si falla el perfil, no queda el usuario solo.'],
+  ['sql', '¿Qué cambia en el proyecto si se usa PostgreSQL o MySQL?', 'El autoincremental (SERIAL o AUTO_INCREMENT), los parámetros ($1 o ?), el puerto (5432 o 3306) y la librería (pg o mysql2). Con Sequelize casi no se nota: cambia el dialect.'],
+  ['sql', '¿Qué es el dialect en la configuración de Sequelize?', 'Indica qué motor de base se usa, "postgres" o "mysql". Sequelize arma el SQL para ese motor, por eso los mismos modelos sirven para los dos.'],
+  ['sql', '¿Por qué los datos de conexión a la base van en el .env?', 'Porque cambian entre la compu de cada uno y el servidor, y la contraseña de la base no se sube al repo. Se leen con process.env.DB_PASSWORD.'],
+
+  // Axios
+  ['axios', '¿Por qué con Axios no hace falta el res.json() de fetch?', 'Axios convierte la respuesta a objeto y la deja en response.data. Con fetch hay que hacer await res.json().'],
+  ['axios', '¿Por qué un 404 de la API cae en el catch con Axios y con fetch no?', 'Axios lanza un error con cualquier código fuera de 2xx. fetch solo falla si no hay conexión: el 404 hay que revisarlo con res.ok.'],
+  ['axios', '¿Dónde está el mensaje de error que mandó la API?', 'En error.response.data, por ejemplo error.response.data.message. El código HTTP está en error.response.status.'],
+  ['axios', '¿Cómo se manda un PATCH con datos y con el token?', 'axios.patch("/users/me", { nombre }, { headers: { Authorization: `Bearer ${token}` } }): el segundo parámetro es el body y el tercero la configuración.'],
+  ['axios', '¿Qué diferencia hay entre los parámetros de axios.get y axios.post?', 'get(url, config) no lleva body: los headers van en el segundo parámetro. post(url, body, config) lleva el body segundo y los headers terceros. Si se confunden, el token viaja como body.'],
+  ['axios', '¿Cómo se manda una query con Axios sin armar el texto a mano?', 'Con params: axios.get("/users", { params: { nombre: "ana" } }) arma /users?nombre=ana y escapa los caracteres especiales.'],
+  ['axios', '¿Para qué sirve axios.create({ baseURL })?', 'Para no repetir http://localhost:3000 en cada pedido y cambiarlo en un solo lugar al publicar. Sobre esa instancia se agregan también los interceptores.'],
+
+  // Express
+  ['express', '¿Qué diferencia hay entre res.json, res.send y res.status?', 'res.json envía un objeto como JSON; res.send envía texto u otros datos; res.status solo fija el código y se encadena: res.status(201).json(user).'],
+  ['express', '¿Qué pasa si un controlador nunca responde?', 'El pedido queda colgado y el cliente espera hasta que se corta por tiempo. Cada camino del controlador tiene que terminar en una respuesta.'],
+  ['express', '¿Qué hace server.listen(3000, …)?', 'Arranca el servidor y lo deja escuchando pedidos en el puerto 3000. La función se ejecuta cuando está listo, por ejemplo para mostrar "API en el puerto 3000".'],
+  ['express', '¿Por qué conviene usar process.env.PORT || 3000?', 'Porque al publicar, el hosting elige el puerto y lo pasa por variable de entorno. En la compu, si no existe, se usa el 3000.'],
+  ['express', '¿Para qué se usa nodemon?', 'Reinicia la API sola cada vez que se guarda un archivo. Sin él, hay que cortar y volver a levantar el servidor para ver cada cambio.'],
+  ['express', '¿Qué hace require("dotenv").config() y dónde va?', 'Carga las variables del .env en process.env. Va al principio de index.js, antes de usar JWT_SECRET o los datos de la base.'],
+  ['express', '¿Qué diferencia hay entre server.get y server.use?', 'get responde solo a GET en ese path exacto; use aplica un middleware a todos los métodos y a todas las rutas que empiezan con ese path.'],
+  ['express', '¿Qué guarda package.json en dependencies y en scripts?', 'dependencies lista las librerías (express, sequelize, bcrypt…) para instalarlas con npm install; scripts define comandos, como "dev": "nodemon index.js".'],
+  ['express', '¿Por qué el .env y node_modules van en el .gitignore?', 'node_modules se regenera con npm install y pesa mucho; el .env tiene secretos como JWT_SECRET o la contraseña de la base. Se sube un .env.example sin los valores.'],
+  ['express', '¿Qué indican las familias de códigos 2xx, 4xx y 5xx?', '2xx: salió bien. 4xx: el error es del cliente (datos mal, sin permiso, no existe). 5xx: el error es del servidor. Sirven para saber dónde buscar el problema.'],
+
+  // Headers
+  ['headers', '¿Qué diferencia hay entre los headers y el body de un pedido?', 'Los headers son datos sobre el pedido (quién sos, en qué formato mandás); el body es el contenido, como los datos del usuario. Un GET no tiene body, pero sí headers.'],
+  ['headers', '¿Qué indica el header Content-Type: application/json?', 'Que el body es JSON. express.json() solo lee los pedidos con ese header; Axios lo agrega solo cuando el body es un objeto.'],
+  ['headers', '¿Por qué en Express se lee req.headers.authorization en minúscula?', 'Porque Node pasa a minúscula todos los nombres de los headers. req.headers.Authorization da undefined.'],
+  ['headers', '¿Cómo se manda el token desde Postman?', 'En la pestaña Authorization, eligiendo Bearer Token y pegando el token. O en Headers, con la clave Authorization y el valor "Bearer " + token.'],
+  ['headers', 'Si no vino el header Authorization y verifyToken hace authHeader.split(" "), ¿qué pasa?', 'authHeader es undefined y split lanza un TypeError: la API responde 500. Primero hay que preguntar if (!authHeader) y responder 401.'],
+  ['headers', '¿Se puede mandar un header propio, como x-api-key?', 'Sí. Express lo lee con req.headers["x-api-key"]. Con CORS, el servidor tiene que permitirlo en allowedHeaders, porque si no el preflight lo rechaza.'],
+  ['headers', '¿Por qué el token no se manda en la URL, como ?token=…?', 'Porque la URL queda en el historial y en los logs del servidor, y se comparte sin querer al pasar el link. En el header Authorization no queda a la vista.'],
 ];
 
 export const PI2_DIC_TEORIA_SEG_SECTIONS = Object.entries(S).map(([id, title]) => ({ id, title }));

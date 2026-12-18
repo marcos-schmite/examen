@@ -22,7 +22,7 @@ Todo se configura en `src/config/subjects.js`.
 | POO | 2.º Bimestre · Herencia, interfaces y excepciones | 50 blancas + 50 negras + 100 teoría | `src/data/poo2b.js` |
 | POO | 1.º Bimestre · Clases y objetos | 50 blancas + 50 negras + 100 teoría | `src/data/poo1b.js` |
 | PI2 | Diciembre · Login y Register | 110 amarillas + 100 negras | `src/data/pi2Dic.js` |
-| PI2 | Diciembre · Teoría (middlewares y seguridad) | 100 preguntas con respuesta | `src/data/pi2DicTeoriaSeguridad.js` |
+| PI2 | Diciembre · Teoría (16 temas de la materia) | 200 preguntas con respuesta | `src/data/pi2DicTeoriaSeguridad.js` |
 | PI2 | 3.º Bimestre · Primera vuelta | 30 (la teoría del CSV está oculta) | `public/datos-pi2.csv` |
 
 **Teoría oculta de PI2.** Las 300 preguntas originales de diciembre siguen en
@@ -68,6 +68,15 @@ Para sumar cartas alcanza con agregar filas: el número se calcula solo por la p
 
 Las preguntas de teoría (de cualquier materia) tienen `enunciado` y `respuesta`; la respuesta
 aparece al dar vuelta la carta.
+
+## Filtrar por temas
+
+Las secciones de cada pestaña funcionan como temas y se pueden marcar varios a la vez:
+las cartas se mezclan solo entre los temas marcados (sin ninguno marcado, entran todos).
+El botón **Temas** de la fila de chips (o la tecla <kbd>T</kbd>) abre un panel con todos los temas
+y cuántas cartas tiene cada uno. Si se busca por número una carta de un tema que no está
+marcado, ese tema se suma al filtro. La teoría de PI2 usa los 16 temas de la materia que
+pasó el profe (el objeto `S` de `pi2DicTeoriaSeguridad.js`).
 
 ## Buscar una carta por número
 

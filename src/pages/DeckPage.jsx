@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Volume2, VolumeX, Shuffle, ChevronLeft, Check, List, ListFilter, Hash } from 'lucide-react';
+import { ArrowLeft, Volume2, VolumeX, Shuffle, ChevronLeft, Check, List, ListFilter, Hash, SlidersHorizontal } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { BRAND, findDeck } from '../config/subjects';
 import { useDeckCards } from '../hooks/useDeckCards';
@@ -14,6 +14,7 @@ import Flashcard from '../components/Flashcard';
 import CategoryTabs from '../components/CategoryTabs';
 import CardListSheet from '../components/CardListSheet';
 import NumberSearch from '../components/NumberSearch';
+import TopicFilter from '../components/TopicFilter';
 import ExamTimer from '../components/ExamTimer';
 import Toast from '../components/Toast';
 import Brand from '../components/Brand';
@@ -34,10 +35,12 @@ function DeckPractice({ subject, deck }) {
   const [soundEnabled, setSoundEnabled] = useStoredState('prefs:sound', true);
   const [onlyPending, setOnlyPending] = useStoredState('prefs:onlyPending', false);
   const [categoryId, setCategoryId] = useState(deck.categories[0].id);
-  const [sectionId, setSectionId] = useState('all');
+  // Temas elegidos por pestaña (varios a la vez). Vacío = todos los temas.
+  const [topicsByCategory, setTopicsByCategory] = useState({});
   const [flippedId, setFlippedId] = useState(null);
   const [listOpen, setListOpen] = useState(false);
   const [numberOpen, setNumberOpen] = useState(false);
+  const [topicsOpen, setTopicsOpen] = useState(false);
   const { toast, showToast } = useToast();
 
   // Categorías que realmente tienen cartas
@@ -61,9 +64,21 @@ function DeckPractice({ subject, deck }) {
       : (visibleCategories[0] ?? deck.categories[0]);
 
   const categoryCards = useMemo(() => cards.filter((c) => c.categoria === category.id), [cards, category.id]);
+  const sections = useMemo(() => category.sections ?? [], [category]);
+  const countsBySection = useMemo(() => {
+    const m = {};
+    categoryCards.forEach((c) => {
+      m[c.seccion] = (m[c.seccion] || 0) + 1;
+    });
+    return m;
+  }, [categoryCards]);
+  const selectedTopics = useMemo(
+    () => (topicsByCategory[category.id] ?? []).filter((id) => sections.some((s) => s.id === id)),
+    [topicsByCategory, category.id, sections],
+  );
   const poolCards = useMemo(
-    () => (sectionId === 'all' ? categoryCards : categoryCards.filter((c) => c.seccion === sectionId)),
-    [categoryCards, sectionId],
+    () => (selectedTopics.length === 0 ? categoryCards : categoryCards.filter((c) => selectedTopics.includes(c.seccion))),
+    [categoryCards, selectedTopics],
   );
   const poolIds = useMemo(() => poolCards.map((c) => c.id), [poolCards]);
   const cardsById = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards]);
@@ -140,17 +155,35 @@ function DeckPractice({ subject, deck }) {
     }
   };
 
+  const setTopics = (categoryKey, ids) => setTopicsByCategory((m) => ({ ...m, [categoryKey]: ids }));
+
+  // Se calcula sobre el último estado (no sobre el del render) para que dos
+  // toques seguidos no se pisen. Marcar todos los temas equivale a no filtrar.
+  const toggleTopic = (id) =>
+    setTopicsByCategory((m) => {
+      const current = m[category.id] ?? [];
+      const next = current.includes(id) ? current.filter((t) => t !== id) : [...current, id];
+      return { ...m, [category.id]: next.length === sections.length ? [] : next };
+    });
+
+  // Si se elige una carta de un tema que no está marcado, se suma ese tema al filtro.
+  const includeTopicOf = (card) =>
+    setTopicsByCategory((m) => {
+      const current = m[card.categoria] ?? [];
+      if (current.length === 0 || current.includes(card.seccion)) return m;
+      return { ...m, [card.categoria]: [...current, card.seccion] };
+    });
+
   const changeCategory = (id) => {
     if (id === category.id) return;
     setCategoryId(id);
-    setSectionId('all');
     const next = deck.categories.find((c) => c.id === id);
     if (next) playSound(next.sound, soundEnabled);
   };
 
   const pickFromList = (id) => {
     const card = cardsById.get(id);
-    if (card && sectionId !== 'all' && card.seccion !== sectionId) setSectionId('all');
+    if (card) includeTopicOf(card);
     engine.jumpTo(id);
     progress.markSeen(id);
     setListOpen(false);
@@ -161,12 +194,8 @@ function DeckPractice({ subject, deck }) {
   const pickByNumber = (id) => {
     const card = cardsById.get(id);
     if (!card) return;
-    if (card.categoria !== category.id) {
-      setCategoryId(card.categoria);
-      setSectionId('all');
-    } else if (sectionId !== 'all' && card.seccion !== sectionId) {
-      setSectionId('all');
-    }
+    if (card.categoria !== category.id) setCategoryId(card.categoria);
+    includeTopicOf(card);
     engine.jumpTo(id);
     progress.markSeen(id);
     setFlippedId(null);
@@ -180,10 +209,11 @@ function DeckPractice({ subject, deck }) {
       if (e.key === 'Escape') {
         setListOpen(false);
         setNumberOpen(false);
+        setTopicsOpen(false);
         return;
       }
       const tag = e.target?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || listOpen || numberOpen) return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || listOpen || numberOpen || topicsOpen) return;
       const onControl = tag === 'BUTTON' || tag === 'A' || e.target?.getAttribute?.('role') === 'button';
       switch (e.key) {
         case ' ':
@@ -212,6 +242,10 @@ function DeckPractice({ subject, deck }) {
         case '#':
           e.preventDefault();
           setNumberOpen(true);
+          break;
+        case 't':
+        case 'T':
+          if (sections.length > 0) setTopicsOpen(true);
           break;
         default:
       }
@@ -285,30 +319,37 @@ function DeckPractice({ subject, deck }) {
         />
       )}
 
-      {category.sections?.length > 0 && (
-        <div className="chips col" role="tablist" aria-label="Sección">
+      {sections.length > 0 && (
+        <div className="chips col" role="group" aria-label="Temas">
           <button
             type="button"
-            role="tab"
-            aria-selected={sectionId === 'all'}
-            className={`chip${sectionId === 'all' ? ' is-on' : ''}`}
-            onClick={() => setSectionId('all')}
+            className={`chip chip--topics${selectedTopics.length > 0 ? ' is-on' : ''}`}
+            onClick={() => setTopicsOpen(true)}
+            title="Elegir varios temas (T)"
+          >
+            <SlidersHorizontal size={13} />
+            Temas{selectedTopics.length > 0 ? ` · ${selectedTopics.length}` : ''}
+          </button>
+          <button
+            type="button"
+            aria-pressed={selectedTopics.length === 0}
+            className={`chip${selectedTopics.length === 0 ? ' is-on' : ''}`}
+            onClick={() => setTopics(category.id, [])}
           >
             Todas <small>{categoryCards.length}</small>
           </button>
-          {category.sections.map((s) => {
-            const n = categoryCards.filter((c) => c.seccion === s.id).length;
+          {sections.map((s) => {
+            const on = selectedTopics.includes(s.id);
             return (
               <button
                 key={s.id}
                 type="button"
-                role="tab"
-                aria-selected={sectionId === s.id}
-                className={`chip${sectionId === s.id ? ' is-on' : ''}`}
-                onClick={() => setSectionId(s.id)}
+                aria-pressed={on}
+                className={`chip${on ? ' is-on' : ''}`}
+                onClick={() => toggleTopic(s.id)}
                 title={s.hint ? `Cartas ${s.hint}` : undefined}
               >
-                {s.title} <small>{n}</small>
+                {s.title} <small>{countsBySection[s.id] || 0}</small>
               </button>
             );
           })}
@@ -426,6 +467,17 @@ function DeckPractice({ subject, deck }) {
         categories={visibleCategories}
         activeCategoryId={category.id}
         onPick={pickByNumber}
+      />
+      <TopicFilter
+        open={topicsOpen}
+        onClose={() => setTopicsOpen(false)}
+        sections={sections}
+        counts={countsBySection}
+        selected={selectedTopics}
+        total={categoryCards.length}
+        poolCount={poolCards.length}
+        onToggle={toggleTopic}
+        onClear={() => setTopics(category.id, [])}
       />
       <Toast toast={toast} />
     </div>

@@ -249,7 +249,7 @@ export const SUBJECTS = [
         title: 'Diciembre',
         subtitle: 'Mesa de examen · Login y Register',
         description:
-          'Para quienes se llevaron la materia: 110 cartas amarillas (fáciles, con 10 nuevas sobre un bot de respuestas automáticas), 100 negras (difíciles) y 100 preguntas de teoría sobre middlewares y seguridad con la respuesta en el dorso. Todo sobre el proyecto base de Login y Register.',
+          'Para quienes se llevaron la materia: 110 cartas amarillas (fáciles, con 10 nuevas sobre un bot de respuestas automáticas), 100 negras (difíciles) y 200 preguntas de teoría de los 16 temas de la materia, con filtro por tema. Todo sobre el proyecto base de Login y Register.',
         icon: KeyRound,
         tag: '+10 nuevas',
         timerMinutes: 30,
@@ -261,7 +261,7 @@ export const SUBJECTS = [
           stats: [
             { value: '110', label: 'Amarillas · fáciles' },
             { value: '100', label: 'Negras · difíciles' },
-            { value: '100', label: 'Teoría · seguridad' },
+            { value: '200', label: 'Teoría por tema' },
           ],
         },
         source: { type: 'static', cards: [...PI2_DIC_CARDS, ...PI2_DIC_TEORIA_SEG] },
@@ -303,7 +303,7 @@ export const SUBJECTS = [
             sound: 'theory',
             badge: 'Teoría',
             description:
-              'Preguntas más complejas sobre middlewares, JWT, Bcrypt, CORS, roles, errores y seguridad en el front. Tocá la carta para ver la respuesta.',
+              'Preguntas de los 16 temas de la materia, de React a los headers. Con "Temas" elegís solo los que tiene que rendir cada alumno. Tocá la carta para ver la respuesta.',
             sections: PI2_DIC_TEORIA_SEG_SECTIONS,
           },
         ],
