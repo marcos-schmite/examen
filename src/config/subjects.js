@@ -126,9 +126,9 @@ export const SUBJECTS = [
         title: '4.º Bimestre',
         subtitle: 'Examen de cartas · App Instagram',
         description:
-          '120 cambios sobre el mini Instagram (60 cartas blancas = aprobar, 60 negras = +1 punto de bono) y 100 preguntas de teoría con la respuesta en el dorso. Cada cambio toca base de datos, API y front, y está pensado para 30 minutos.',
+          '120 cambios sobre el mini Instagram (60 cartas blancas = aprobar, 60 negras = +1 punto de bono) y 200 preguntas de teoría con la respuesta en el dorso. Cada cambio toca base de datos, API y front, y está pensado para 30 minutos.',
         icon: Camera,
-        tag: '+20 nuevas',
+        tag: '+100 teoría',
         timerMinutes: 30,
         source: { type: 'static', cards: [...POO_4B_CARDS, ...POO_4B_NUEVAS, ...POO_4B_TEORIA] },
         categories: [

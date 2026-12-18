@@ -17,7 +17,7 @@ Todo se configura en `src/config/subjects.js`.
 | Materia | Mazo | Cartas | Origen |
 | --- | --- | --- | --- |
 | POO | 4.º Bimestre · App Instagram | 60 blancas + 60 negras | `src/data/poo4b.js` (100 originales) y `src/data/poo4bNuevas.js` (20 nuevas) |
-| POO | 4.º Bimestre · Teoría | 100 preguntas con respuesta | `src/data/poo4bTeoria.js` |
+| POO | 4.º Bimestre · Teoría | 200 preguntas con respuesta (101–200 agregadas en diciembre) | `src/data/poo4bTeoria.js` |
 | POO | 3.º Bimestre · Primera vuelta y teoría | 130 | `public/datos-poo.csv` |
 | POO | 2.º Bimestre · Herencia, interfaces y excepciones | 50 blancas + 50 negras + 100 teoría | `src/data/poo2b.js` |
 | POO | 1.º Bimestre · Clases y objetos | 50 blancas + 50 negras + 100 teoría | `src/data/poo1b.js` |
