@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Volume2, VolumeX, Shuffle, ChevronLeft, Check, List, ListFilter } from 'lucide-react';
+import { ArrowLeft, Volume2, VolumeX, Shuffle, ChevronLeft, Check, List, ListFilter, Hash } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { BRAND, findDeck } from '../config/subjects';
 import { useDeckCards } from '../hooks/useDeckCards';
@@ -13,6 +13,7 @@ import { playSound } from '../utils/audio';
 import Flashcard from '../components/Flashcard';
 import CategoryTabs from '../components/CategoryTabs';
 import CardListSheet from '../components/CardListSheet';
+import NumberSearch from '../components/NumberSearch';
 import ExamTimer from '../components/ExamTimer';
 import Toast from '../components/Toast';
 import Brand from '../components/Brand';
@@ -36,6 +37,7 @@ function DeckPractice({ subject, deck }) {
   const [sectionId, setSectionId] = useState('all');
   const [flippedId, setFlippedId] = useState(null);
   const [listOpen, setListOpen] = useState(false);
+  const [numberOpen, setNumberOpen] = useState(false);
   const { toast, showToast } = useToast();
 
   // Categorías que realmente tienen cartas
@@ -154,15 +156,34 @@ function DeckPractice({ subject, deck }) {
     setListOpen(false);
   };
 
+  // Buscador por número: si la carta está en otra pestaña, cambia a esa pestaña.
+  // jumpTo va antes del cambio de pool, así el mazo nuevo arranca desde esta carta.
+  const pickByNumber = (id) => {
+    const card = cardsById.get(id);
+    if (!card) return;
+    if (card.categoria !== category.id) {
+      setCategoryId(card.categoria);
+      setSectionId('all');
+    } else if (sectionId !== 'all' && card.seccion !== sectionId) {
+      setSectionId('all');
+    }
+    engine.jumpTo(id);
+    progress.markSeen(id);
+    setFlippedId(null);
+    setNumberOpen(false);
+    playSound('flip', soundEnabled);
+  };
+
   // Atajos de teclado (escritorio)
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape') {
         setListOpen(false);
+        setNumberOpen(false);
         return;
       }
       const tag = e.target?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || listOpen) return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || listOpen || numberOpen) return;
       const onControl = tag === 'BUTTON' || tag === 'A' || e.target?.getAttribute?.('role') === 'button';
       switch (e.key) {
         case ' ':
@@ -185,6 +206,12 @@ function DeckPractice({ subject, deck }) {
         case 'l':
         case 'L':
           setListOpen(true);
+          break;
+        case 'n':
+        case 'N':
+        case '#':
+          e.preventDefault();
+          setNumberOpen(true);
           break;
         default:
       }
@@ -218,6 +245,16 @@ function DeckPractice({ subject, deck }) {
               showToast(`¡Se terminaron los ${deck.timerMinutes || 30} minutos!`, { tone: 'warn' });
             }}
           />
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => setNumberOpen(true)}
+            disabled={loading}
+            aria-label="Buscar carta por número"
+            title="Buscar por número (N)"
+          >
+            <Hash size={18} />
+          </button>
           <button
             type="button"
             className="icon-btn"
@@ -381,6 +418,14 @@ function DeckPractice({ subject, deck }) {
           progress.reset();
           showToast('Progreso del mazo reiniciado');
         }}
+      />
+      <NumberSearch
+        open={numberOpen}
+        onClose={() => setNumberOpen(false)}
+        cards={cards}
+        categories={visibleCategories}
+        activeCategoryId={category.id}
+        onPick={pickByNumber}
       />
       <Toast toast={toast} />
     </div>

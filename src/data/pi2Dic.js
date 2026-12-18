@@ -227,6 +227,23 @@ const NEGRAS = [
   ['fullstack', 'Admin inicial', 'Columna role en User y sync al arrancar.', 'Al iniciar, si no hay ningún admin se crea uno con la contraseña hasheada; GET /setup/status lo informa.', 'checkRole protege todo lo demás.', 'Aviso de primera configuración con los datos del admin inicial.'],
 ];
 
+// 10 amarillas más (201-210), un poco más complicadas, agregadas el 18/12/2026.
+// Todas giran alrededor de un bot de respuestas automáticas: un modelo IA con
+// palabras clave, la lógica para elegir la respuesta y un middleware que revisa
+// el plan (o el rol) del usuario logueado. Van aparte para no correr los números.
+const AMARILLAS_NUEVAS = [
+  ['nuevas', 'Bot de respuestas automáticas', 'Modelo IA (palabraClave unique, respuesta) con 4 filas cargadas al iniciar y plan en User ("free" o "premium").', 'POST /ia busca una palabra clave en req.body.mensaje y devuelve su respuesta, o "No entendí".', 'verificarPlan (después de verifyToken): 403 si el usuario logueado no es premium.', 'Pantalla Chat con la conversación y un Alert ante el 403.'],
+  ['nuevas', 'Límite de consultas al bot', 'Modelo IA y columnas plan, consultasHoy INTEGER y fechaConsultas DATEONLY en User.', 'POST /ia suma 1 a consultasHoy y la vuelve a 0 si fechaConsultas no es hoy.', 'limiteIA: free hasta 3 consultas por día y premium hasta 20; si se pasa, 429.', '"Te quedan X consultas hoy" arriba del chat y botón deshabilitado en 0.'],
+  ['nuevas', 'Historial del bot', 'Modelo Mensaje (pregunta, respuesta) en relación 1 a muchos con User.', 'POST /ia guarda pregunta y respuesta; GET y DELETE /ia/historial usan solo los mensajes del usuario logueado.', 'verifyToken en las tres rutas: el userId sale de req.user, nunca del body.', 'useEffect carga el historial al abrir el Chat; botón "Borrar historial".'],
+  ['nuevas', 'El admin entrena al bot', 'Modelo IA (palabraClave unique, respuesta) y columna rol en User.', 'POST /ia/respuestas (400 si falta un campo, 409 si la palabra ya existe) y DELETE /ia/respuestas/:id (404).', 'esAdmin (después de verifyToken): 403 si req.user.rol no es "admin".', 'Página "Entrenar bot" con formulario y Table de MUI con botón Borrar.'],
+  ['nuevas', 'Varias palabras por respuesta', 'Columna palabrasClave en IA separadas por coma ("hola,buenas,buen día") y plan en User.', 'POST /ia arma la lista con split(",") y trim(); si coinciden varias, gana la que suma más palabras. Devuelve también la palabra detectada.', 'verificarPlan: 403 si no es premium.', 'Debajo de cada respuesta, en gris: "Detecté: hola".'],
+  ['nuevas', 'Respuestas exclusivas premium', 'Columna soloPremium BOOLEAN con defaultValue false en IA y plan en User.', 'POST /ia: si la respuesta es soloPremium y req.plan es "free", responde "Esa respuesta es para premium".', 'cargarPlan (después de verifyToken): busca al usuario y guarda su plan en req.plan, sin cortar.', 'Chip "Premium" al lado de las respuestas exclusivas.'],
+  ['nuevas', 'El bot te saluda por tu nombre', 'Respuestas de IA con marcadores, como "Hola {nombre}, son las {hora}", y plan en User.', 'POST /ia reemplaza {nombre} por el username de req.user y {hora} por la hora actual antes de responder.', 'verifyToken y después verificarPlan.', 'Probar el chat con dos usuarios y ver que el saludo cambia.'],
+  ['nuevas', 'Preguntas frecuentes del bot', 'Columna usos INTEGER con defaultValue 0 en IA y plan en User.', 'POST /ia suma 1 a usos con increment(); GET /ia/top devuelve las 3 palabras más usadas.', 'verificarPlan solo en POST /ia; GET /ia/top es público.', 'Botones con las 3 más usadas que mandan esa palabra al chat.'],
+  ['nuevas', 'Bot en horario de atención', 'Modelo IA y columna plan en User.', 'GET /ia/estado devuelve { abierto: true/false } según la hora; POST /ia responde como siempre.', 'horarioBot: con new Date().getHours(), 403 "El bot atiende de 8 a 20" fuera de horario, salvo para premium.', 'Punto verde "En línea" o gris "Fuera de horario" junto al título del Chat.'],
+  ['nuevas', 'Preguntas que el bot no entendió', 'Modelo SinRespuesta (mensaje) en relación 1 a muchos con User; plan y rol en User.', 'Si POST /ia no encuentra palabra clave, guarda el mensaje; GET /ia/sin-respuesta las lista con usuario y fecha.', 'verificarPlan en POST /ia y esAdmin en GET /ia/sin-respuesta.', 'Página del admin con la lista, para decidir qué respuestas agregar.'],
+];
+
 const toCards = (rows, categoria, prefix, offset) =>
   rows.map(([seccion, titulo, modelo, api, mw, front], i) => ({
     id: `diciembre-${prefix}${offset + i + 1}`,
@@ -246,6 +263,7 @@ export const PI2_DIC_SECTIONS = {
     { id: 'login', title: 'Login y sesión', hint: '26–50' },
     { id: 'usuarios', title: 'Usuarios y perfil', hint: '51–75' },
     { id: 'front', title: 'Front y navegación', hint: '76–100' },
+    { id: 'nuevas', title: 'Nuevas · Bot IA', hint: '201–210' },
   ],
   negras: [
     { id: 'seguridad', title: 'Seguridad y sesiones', hint: '101–125' },
@@ -258,4 +276,5 @@ export const PI2_DIC_SECTIONS = {
 export const PI2_DIC_CARDS = [
   ...toCards(AMARILLAS, 'amarillas', 'a', 0),
   ...toCards(NEGRAS, 'negras', 'n', AMARILLAS.length),
+  ...toCards(AMARILLAS_NUEVAS, 'amarillas', 'a', AMARILLAS.length + NEGRAS.length),
 ];

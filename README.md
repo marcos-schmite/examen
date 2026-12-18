@@ -21,9 +21,15 @@ Todo se configura en `src/config/subjects.js`.
 | POO | 3.º Bimestre · Primera vuelta y teoría | 130 | `public/datos-poo.csv` |
 | POO | 2.º Bimestre · Herencia, interfaces y excepciones | 50 blancas + 50 negras + 100 teoría | `src/data/poo2b.js` |
 | POO | 1.º Bimestre · Clases y objetos | 50 blancas + 50 negras + 100 teoría | `src/data/poo1b.js` |
-| PI2 | Diciembre · Login y Register | 100 amarillas + 100 negras | `src/data/pi2Dic.js` |
-| PI2 | Diciembre · Teoría | 300 preguntas con respuesta | `src/data/pi2DicTeoria.js` |
-| PI2 | 3.º Bimestre · Primera vuelta y teoría | 130 | `public/datos-pi2.csv` |
+| PI2 | Diciembre · Login y Register | 110 amarillas + 100 negras | `src/data/pi2Dic.js` |
+| PI2 | Diciembre · Teoría (middlewares y seguridad) | 100 preguntas con respuesta | `src/data/pi2DicTeoriaSeguridad.js` |
+| PI2 | 3.º Bimestre · Primera vuelta | 30 (la teoría del CSV está oculta) | `public/datos-pi2.csv` |
+
+**Teoría oculta de PI2.** Las 300 preguntas originales de diciembre siguen en
+`src/data/pi2DicTeoria.js`, pero no se importan. Las 100 de teoría del CSV del 3.º bimestre
+siguen en el archivo, pero ese mazo filtra la categoría `teoria`. Para volver a mostrarlas,
+hay que sumarlas de nuevo en `src/config/subjects.js`. Las cartas de una categoría que el mazo
+no muestra tampoco cuentan en el inicio.
 
 Un mazo puede traer `tag` (la etiqueta naranja de la tarjeta, por ejemplo "Nuevo") y
 `highlight` (el cartel destacado del inicio, como el de la mesa de diciembre).
@@ -55,10 +61,19 @@ Blancas (1–50) = fáciles; negras (51–100) = difíciles. La teoría va en el
 
 En `src/data/pi2Dic.js` cada carta es una fila `[seccion, titulo, modelo, api, middleware, front]`.
 Una capa vacía (`''`) no se muestra. Amarillas (1–100) = fáciles; negras (101–200) = difíciles.
+Las amarillas 201–210 (sección `nuevas`, en `AMARILLAS_NUEVAS`) son un poco más complicadas:
+un bot de respuestas automáticas (modelo IA con palabras clave) y un middleware que revisa el
+plan del usuario logueado. Van en un array aparte para no correr la numeración de las negras.
 Para sumar cartas alcanza con agregar filas: el número se calcula solo por la posición.
 
 Las preguntas de teoría (de cualquier materia) tienen `enunciado` y `respuesta`; la respuesta
-aparece al dar vuelta la carta. Las de PI2 siguen los 13 temas de la guía de la cursada.
+aparece al dar vuelta la carta.
+
+## Buscar una carta por número
+
+En cualquier mazo, el botón `#` de arriba (o la tecla <kbd>N</kbd>) abre un buscador: se escribe
+el número y <kbd>Enter</kbd> lleva directo a esa carta, aunque esté en otra pestaña. Como la teoría
+empieza de nuevo en 1, si un número aparece en dos pestañas se listan las dos, primero la actual.
 
 ## Marca
 

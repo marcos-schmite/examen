@@ -7,14 +7,19 @@ const cache = new Map();
 
 const keyOf = (subjectId, deck) => `${subjectId}/${deck.id}`;
 
-function finalize(rawCards, deckId) {
+// Solo quedan las cartas de las categorías que muestra el mazo: así una categoría
+// oculta (por ejemplo, la teoría del CSV de PI2) tampoco suma en los contadores.
+function finalize(rawCards, deck) {
+  const visible = new Set(deck.categories.map((c) => c.id));
   const seen = new Set();
-  return rawCards.map((raw, i) => {
-    const card = normalizeCard(raw, deckId, i);
-    if (seen.has(card.id)) card.id = `${card.id}-${i}`;
-    seen.add(card.id);
-    return card;
-  });
+  return rawCards
+    .map((raw, i) => {
+      const card = normalizeCard(raw, deck.id, i);
+      if (seen.has(card.id)) card.id = `${card.id}-${i}`;
+      seen.add(card.id);
+      return card;
+    })
+    .filter((card) => visible.has(card.categoria));
 }
 
 export function loadDeckCards(subjectId, deck) {
@@ -25,7 +30,7 @@ export function loadDeckCards(subjectId, deck) {
   entry = {};
   const { source } = deck;
   if (source.type === 'static') {
-    entry.cards = finalize(source.cards, deck.id);
+    entry.cards = finalize(source.cards, deck);
     entry.promise = Promise.resolve(entry.cards);
   } else {
     entry.promise = fetch(source.path)
@@ -34,7 +39,7 @@ export function loadDeckCards(subjectId, deck) {
         return res.text();
       })
       .then((text) => {
-        entry.cards = finalize(parseCSV(text), deck.id);
+        entry.cards = finalize(parseCSV(text), deck);
         return entry.cards;
       });
     entry.promise.catch(() => cache.delete(key));

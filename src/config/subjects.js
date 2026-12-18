@@ -8,7 +8,9 @@ import { POO_4B_TEORIA, POO_4B_TEORIA_SECTIONS } from '../data/poo4bTeoria';
 import { POO_1B_CARDS, POO_1B_SECTIONS, POO_1B_TEORIA, POO_1B_TEORIA_SECTIONS } from '../data/poo1b';
 import { POO_2B_CARDS, POO_2B_SECTIONS, POO_2B_TEORIA, POO_2B_TEORIA_SECTIONS } from '../data/poo2b';
 import { PI2_DIC_CARDS, PI2_DIC_SECTIONS } from '../data/pi2Dic';
-import { PI2_DIC_TEORIA, PI2_DIC_TEORIA_SECTIONS } from '../data/pi2DicTeoria';
+// Las 300 preguntas de teoría originales de diciembre (../data/pi2DicTeoria) quedan
+// ocultas a pedido del profe: no se importan. Ahora se usan estas 100 más complejas.
+import { PI2_DIC_TEORIA_SEG, PI2_DIC_TEORIA_SEG_SECTIONS } from '../data/pi2DicTeoriaSeguridad';
 
 // Colores de marca WEARESRV (los mismos del logo y de las guías).
 export const BRAND = {
@@ -247,9 +249,9 @@ export const SUBJECTS = [
         title: 'Diciembre',
         subtitle: 'Mesa de examen · Login y Register',
         description:
-          'Para quienes se llevaron la materia: 100 cartas amarillas (fáciles), 100 negras (difíciles) y 300 preguntas de teoría con la respuesta en el dorso. Todo sobre el proyecto base de Login y Register y los 13 temas de la guía de la cursada.',
+          'Para quienes se llevaron la materia: 110 cartas amarillas (fáciles, con 10 nuevas sobre un bot de respuestas automáticas), 100 negras (difíciles) y 100 preguntas de teoría sobre middlewares y seguridad con la respuesta en el dorso. Todo sobre el proyecto base de Login y Register.',
         icon: KeyRound,
-        tag: 'Nuevo',
+        tag: '+10 nuevas',
         timerMinutes: 30,
         // Cartel destacado en el inicio.
         highlight: {
@@ -257,12 +259,12 @@ export const SUBJECTS = [
           title: 'Proyecto Informático II',
           text: 'Si te llevaste la materia, practicá con las cartas del período de diciembre: todas parten del proyecto de Login y Register que hicimos en clase.',
           stats: [
-            { value: '100', label: 'Amarillas · fáciles' },
+            { value: '110', label: 'Amarillas · fáciles' },
             { value: '100', label: 'Negras · difíciles' },
-            { value: '300', label: 'Teoría con respuesta' },
+            { value: '100', label: 'Teoría · seguridad' },
           ],
         },
-        source: { type: 'static', cards: [...PI2_DIC_CARDS, ...PI2_DIC_TEORIA] },
+        source: { type: 'static', cards: [...PI2_DIC_CARDS, ...PI2_DIC_TEORIA_SEG] },
         categories: [
           {
             id: 'amarillas',
@@ -275,7 +277,7 @@ export const SUBJECTS = [
             confetti: true,
             badge: 'Amarilla · Fácil',
             description:
-              'Un campo nuevo en el modelo User o un endpoint simple, y mostrarlo en el front. Se resuelven con lo que ya tiene el proyecto base.',
+              'Un campo nuevo en el modelo User o un endpoint simple, y mostrarlo en el front. Las 201–210 son un poco más complicadas: un bot de respuestas automáticas con un middleware que revisa el plan del usuario.',
             sections: PI2_DIC_SECTIONS.amarillas,
           },
           {
@@ -301,21 +303,22 @@ export const SUBJECTS = [
             sound: 'theory',
             badge: 'Teoría',
             description:
-              'Preguntas de los 13 temas de la guía: de Express a Axios. Tocá la carta para ver la respuesta.',
-            sections: PI2_DIC_TEORIA_SECTIONS,
+              'Preguntas más complejas sobre middlewares, JWT, Bcrypt, CORS, roles, errores y seguridad en el front. Tocá la carta para ver la respuesta.',
+            sections: PI2_DIC_TEORIA_SEG_SECTIONS,
           },
         ],
       },
       {
         id: 'examen',
         title: '3.º Bimestre',
-        subtitle: 'Primera vuelta y teoría',
+        subtitle: 'Primera vuelta',
         description:
-          'Las cartas del examen del 3.º bimestre: consignas full stack (modelo, API, middleware y front) y preguntas de teoría de Node, React y JWT.',
+          'Las cartas del examen del 3.º bimestre: consignas full stack de primera vuelta (modelo, API, middleware y front).',
         icon: Globe,
         timerMinutes: 30,
         source: { type: 'csv', path: '/datos-pi2.csv' },
-        categories: legacyCategories(),
+        // La teoría de este CSV queda oculta a pedido del profe (sigue en el archivo).
+        categories: legacyCategories().filter((c) => c.id !== 'teoria'),
       },
     ],
   },

@@ -152,7 +152,7 @@ export default function HomePage() {
           <Keyboard size={14} />
           <span>
             En la compu: <kbd>Espacio</kbd> saca carta, <kbd>F</kbd> la da vuelta, <kbd>K</kbd> la marca como
-            sabida y <kbd>L</kbd> abre la lista.
+            sabida, <kbd>L</kbd> abre la lista y <kbd>N</kbd> busca una carta por su número.
           </span>
         </p>
         <p className="home__sign">
